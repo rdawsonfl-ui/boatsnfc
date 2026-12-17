@@ -179,6 +179,21 @@ let ST = null;           // stand data
 let ST_PICKS = new Set();
 const PREVIEW = Q.get('preview') === '1';
 
+/* Demo stand shows a boat, not the shared RV demo record (Dec 17 2026) */
+function demoBoat(d){
+  const ph = location.origin + '/boat-photo.jpg';
+  return Object.assign({}, d, {
+    company:'Florida Marine', rep_name:'Rich', phone:'3055550142',
+    title:'2024 Sea Ray Sundancer 420', subtitle:'Express cruiser · 42 ft',
+    photo_url:ph, photos:[ph], link_url:'', price:389995, was_price:0,
+    spec_fields:['Length','Beam','Engines','Fuel'],
+    specs:{ Length:'42 ft', Beam:'13 ft 11 in', Engines:'Twin Cummins', Fuel:'300 gal' },
+    save_label:'Save This Boat', industry:'Boats',
+    headline:'Like this boat? Get show pricing by text',
+    button_text:'Text Me Pricing',
+    interests:['Price','Financing','Layout','Trade-in']
+  });
+}
 async function loadStand(token){
   APP.innerHTML = '<div class="wrap" style="padding:60px 16px;text-align:center" class="muted">Loading…</div>';
   let d = null;
@@ -188,6 +203,7 @@ async function loadStand(token){
       <p class="muted" style="margin-top:14px">This stand isn’t set up yet.</p></div>`;
     return;
   }
+  if(d.token === 'demo') d = demoBoat(d);
   ST = d;
   try{ lsSet('lnfc_last', JSON.stringify({ t: d.token, title: d.title || '' })); }catch(e){}
   renderStand();
