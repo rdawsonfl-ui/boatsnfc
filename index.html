@@ -493,7 +493,7 @@ function phoneMock(){
   return `<div class="lp-phone" aria-label="Sample BoatsNFC stand on a phone"><div class="lp-screen">
     <div class="lp-notch"></div>
     <div class="lp-status"><span>9:41</span><span>●●● ▮</span></div>
-    <div class="m-head"><div class="m-co">Adirondack Marine</div><div class="m-rep">Mike Smith</div>
+    <div class="m-head"><div class="m-co">Florida Marine</div><div class="m-rep">Mike Smith</div>
       <div class="m-btns"><div class="m-btn">📞 Call</div><div class="m-btn">💬 Text</div></div></div>
     <div class="m-body">
       <img class="m-photo" src="${RV_PHOTO}" alt="Center console boat" onerror="this.onerror=null;this.src=RV_SVG">
@@ -1537,7 +1537,7 @@ async function evDel(id){
 
 /* ---------- Settings / onboarding ---------- */
 function bizFields(b){
-  return `<label class="f">Business name</label><input id="bCo" class="i" value="${esc(b.company)}" placeholder="Adirondack Marine">
+  return `<label class="f">Business name</label><input id="bCo" class="i" value="${esc(b.company)}" placeholder="Florida Marine">
     <label class="f">Your name (shown on the stand)</label><input id="bRep" class="i" value="${esc(b.rep_name)}" placeholder="Mike Smith">
     <label class="f">Cell number (visitors can call or text it)</label><input id="bPh" class="i" type="tel" value="${esc(prettyPhone(b.phone))}" placeholder="(555) 555-5555">
     <label class="f">What do you sell?</label>
