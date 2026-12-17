@@ -189,7 +189,7 @@ function demoBoat(d){
     spec_fields:['Length','Beam','Engines','Fuel'],
     specs:{ Length:'42 ft', Beam:'13 ft 11 in', Engines:'Twin Cummins', Fuel:'300 gal' },
     save_label:'Save This Boat', industry:'Boats',
-    headline:'Like this boat? Get show pricing by text',
+    headline:'Like this boat? Get pricing by text',
     button_text:'Text Me Pricing',
     interests:['Price','Financing','Layout','Trade-in']
   });
@@ -293,7 +293,7 @@ function unitHtml(d){
       ${d.subtitle ? `<div class="muted" style="margin-top:4px">${esc(d.subtitle)}</div>` : ''}
     </div>
     ${d.price ? `<div class="st-price"><b>${money(d.price)}</b>${d.was_price && d.was_price > d.price ? `<s>${money(d.was_price)}</s>` : ''}
-      ${d.was_price && d.was_price > d.price ? `<div class="tag o" style="margin-top:4px">Show special · save ${money(d.was_price - d.price)}</div>` : ''}</div>` : ''}
+      ${d.was_price && d.was_price > d.price ? `<div class="tag o" style="margin-top:4px">Special · save ${money(d.was_price - d.price)}</div>` : ''}</div>` : ''}
     ${rows.length ? `<div class="st-specs">${rows.map(([k,v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}${rows.length % 2 ? '<div></div>' : ''}</div>` : ''}
     ${d.warranty ? `<div class="card" style="margin:12px 0 0;padding:11px 13px"><span class="small muted" style="font-weight:700">🛡 WARRANTY</span><div style="font-weight:600;margin-top:2px">${esc(d.warranty)}</div></div>` : ''}
     ${feats.length ? `<ul class="st-feat">${feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
@@ -514,9 +514,9 @@ function phoneMock(){
     <div class="m-body">
       <img class="m-photo" src="${RV_PHOTO}" alt="Boat" onerror="this.onerror=null;this.src=RV_SVG">
       <div class="m-title">2024 Sea Ray Sundancer 420</div>
-      <div class="m-st">Express cruiser · 42 ft · Show price $389,995</div>
+      <div class="m-st">Express cruiser · 42 ft · $389,995</div>
       <div class="m-card">
-        <div class="m-hl">Like this boat? Get show pricing by text</div>
+        <div class="m-hl">Like this boat? Get pricing by text</div>
         <div class="m-chips"><span class="m-chip on">Price</span><span class="m-chip on">Financing</span><span class="m-chip">Specs</span><span class="m-chip">Sea trial</span></div>
         <div class="m-lbl">Your cell number</div><div class="m-in">(305) 555-0142</div>
         <div class="m-go">Text Me Pricing</div>
