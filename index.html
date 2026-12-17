@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BoatsNFC — Tap. Text. Follow up.</title>
+<meta name="description" content="BoatsNFC turns boat show and lot visitors into text-ready leads. Visitors tap a stand with their phone, pick what they want, leave their number. No app, no forms.">
+<meta name="theme-color" content="#E06030">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-title" content="BoatsNFC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --orange:#E06030; --orange-d:#C44F22; --navy:#1A2238; --green:#1F9D63; --red:#B3261E;
+    --bg:#F4F6F8; --card:#fff; --muted:#5B6470; --border:#E2E5EA;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--navy);font-family:'DM Sans',-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  a{color:var(--orange)}
+  button{font-family:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  .wide{max-width:900px;margin:0 auto;padding:0 16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:#fff;border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn:active{background:var(--orange-d)}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .btn.green{background:var(--green)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid rgba(26,34,56,.2)}
+  .btn.sm{padding:8px 12px;font-size:14px}
+  .btn.block{width:100%}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+  input.i,select.i,textarea.i{width:100%;padding:12px;font-size:16px;border:1.5px solid rgba(26,34,56,.22);border-radius:8px;font-family:inherit;background:#fff;color:var(--navy)}
+  textarea.i{min-height:80px;resize:vertical}
+  .chip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:20px;border:1.5px solid rgba(26,34,56,.22);background:#fff;font-size:15px;font-weight:600;margin:4px;cursor:pointer;user-select:none}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:#EEF0F4;margin:2px 4px 2px 0}
+  .tag.o{background:#FCE9E1;color:var(--orange-d)}
+  .tag.g{background:#E2F4EB;color:#167A4C}
+  .topbar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+  .topbar .wide{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.3px;text-decoration:none;color:var(--navy)}
+  .logo b{color:var(--orange)}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 0;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:none;border:0;background:none;padding:9px 14px;border-radius:20px;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--navy);color:#fff}
+  .row{display:flex;gap:10px;align-items:center}
+  .grow{flex:1;min-width:0}
+  .stat{flex:1;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:24px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;z-index:99;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  .toast.err{background:var(--red)}
+  .hide{display:none!important}
+  h1,h2,h3{margin:0}
+  /* stand page */
+  .st-head{background:#fff;padding:18px 16px 14px;text-align:center;border-bottom:1px solid var(--border)}
+  .st-photo{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:block;margin:14px 0 4px}
+
+  /* ---------- Landing (same layout idea as ForSaleNFC: phone mockup on top) ---------- */
+  .lp-hero{max-width:1100px;margin:0 auto;padding:18px 18px 10px;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .lp-h1{font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.8px;margin:0;text-align:center}
+  .lp-sub{font-size:16px;color:#3a3f4b;margin:8px 0 0;line-height:1.45;text-align:center}
+  .lp-phone{width:100%;max-width:340px;background:#0f1115;border-radius:34px;padding:7px;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+  .lp-screen{background:var(--bg);border-radius:28px;overflow:hidden;position:relative;pointer-events:none;user-select:none}
+  .lp-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:74px;height:17px;background:#0f1115;border-radius:10px;z-index:2}
+  .lp-status{display:flex;justify-content:space-between;padding:8px 18px 2px;font-size:10px;font-weight:700;background:#fff}
+  .m-head{background:#fff;text-align:center;padding:8px 10px 10px;border-bottom:1px solid var(--border)}
+  .m-co{font-size:15px;font-weight:800}
+  .m-rep{font-size:10.5px;color:var(--muted)}
+  .m-btns{display:flex;gap:6px;justify-content:center;margin-top:7px}
+  .m-btn{background:var(--orange);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:6px 0;width:88px;text-align:center}
+  .m-body{padding:8px 10px 12px}
+  .m-photo{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;display:block;background:#dfe6ee}
+  .m-title{font-size:14px;font-weight:800;text-align:center;margin-top:7px;line-height:1.2}
+  .m-st{font-size:10px;color:var(--muted);text-align:center;margin-top:2px}
+  .m-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px;margin-top:8px}
+  .m-hl{font-size:12px;font-weight:800;text-align:center}
+  .m-chips{text-align:center;margin-top:5px}
+  .m-chip{display:inline-block;font-size:10px;font-weight:700;border:1.2px solid rgba(26,34,56,.22);border-radius:12px;padding:4px 8px;margin:2px}
+  .m-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .m-lbl{font-size:9px;font-weight:700;margin:6px 0 3px}
+  .m-in{border:1.2px solid rgba(26,34,56,.25);border-radius:6px;padding:6px 7px;font-size:11px}
+  .m-give{font-size:10px;font-weight:700;margin-top:6px;display:flex;gap:5px;align-items:center}
+  .m-give i{width:12px;height:12px;border-radius:3px;background:var(--orange);display:inline-block;flex:none}
+  .m-go{background:var(--green);color:#fff;font-size:12px;font-weight:800;text-align:center;border-radius:7px;padding:8px 0;margin-top:8px}
+  .lp-ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .lp-bullets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:2px}
+  .lp-bullet{font-size:14px;font-weight:600;color:#2a2e38}
+  .lp-bullet b{color:var(--green)}
+  .lp-sec{max-width:900px;margin:0 auto;padding:6px 18px}
+  .lp-sec h2{font-size:22px;letter-spacing:-.4px;margin:22px 0 10px;text-align:center}
+  .lp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .lp-feat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+  .lp-feat b{display:block;font-size:16px;margin-bottom:4px}
+  .lp-feat span{color:var(--muted);font-size:14.5px;line-height:1.45}
+  .lp-who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .lp-foot{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 18px 34px}
+  .lp-stand{display:block;width:100%;max-width:250px;margin:4px auto 0;transition:transform .15s}
+  .lp-stand:hover{transform:translateY(-4px)}
+  .lp-stand img{display:block;width:100%;height:auto}
+  .lp-stand-cap{display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+  .lp-taps{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+  .lp-cardlink{display:block;width:100%;max-width:250px;text-decoration:none;color:#111;transition:transform .15s}
+  .lp-cardlink:hover{transform:translateY(-4px)}
+  .lp-card{aspect-ratio:85.6/54;background:#fff;border:1px solid #d9dce2;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;font-family:inherit}
+  .lp-card .co{font-weight:800;font-size:13px;letter-spacing:1.5px}
+  .lp-card .mid{display:flex;align-items:center;gap:10px}
+  .lp-card .mid b{font-size:15px;line-height:1.15}
+  .lp-card .bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px}
+  .lp-two{display:grid;grid-template-columns:1fr;gap:12px}
+  .lp-two .lp-feat{border-width:2px}
+  @media(min-width:760px){.lp-grid{grid-template-columns:1fr 1fr}.lp-two{grid-template-columns:1fr 1fr}}
+  @media(min-width:900px){
+    .lp-hero{display:grid;grid-template-columns:auto 1fr;column-gap:70px;align-items:center;padding-top:34px}
+    .lp-phone{zoom:1.3}
+    .lp-h1,.lp-sub{text-align:left}.lp-h1{font-size:44px}
+    .lp-ctas,.lp-bullets{justify-content:flex-start}
+    .lp-stand{margin:8px 0 0;max-width:270px}
+    .lp-taps{flex-direction:row;align-items:center;justify-content:flex-start;gap:34px}
+    .lp-cardlink{width:85.6mm;max-width:none;flex:none}.lp-card{padding:15px 17px;border-radius:14px}.lp-card .co{font-size:15.5px}.lp-card .mid b{font-size:18px}.lp-card .mid svg{width:40px;height:40px}.lp-card .bot{font-size:13px}.lp-card .bot b{font-size:14.5px!important}
+  }
+
+  /* unit details on the stand page */
+  .st-gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 4px;padding:0 16px;-webkit-overflow-scrolling:touch}
+  .st-gal img{flex:none;width:100%;max-height:300px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;scroll-snap-align:center}
+  .st-gal.multi img{width:88%}
+  .st-dots{text-align:center;font-size:12px;color:var(--muted)}
+  .st-price{text-align:center;margin-top:8px}
+  .st-price b{font-size:26px;color:var(--green)}
+  .st-price s{color:var(--muted);margin-left:8px;font-size:16px}
+  .st-specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:12px}
+  .st-specs div{background:#fff;padding:9px 11px}
+  .st-specs span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .st-specs b{font-size:15px}
+  .st-feat{margin:10px 0 0;padding:0;list-style:none}
+  .st-feat li{padding:5px 0 5px 24px;position:relative;line-height:1.35}
+  .st-feat li:before{content:'✓';position:absolute;left:4px;color:var(--green);font-weight:800}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+/* ===================================================================
+   BoatsNFC v1 (Dec 5 2026) — boat clone of LeadsNFC, single-file app.
+   Shares the LeadsNFC backend (same leads_ tables and RPCs).
+   Backend: CarsNFC Supabase project, tables prefixed leads_ (see
+   docs/2026-12-04-leadsnfc-schema.sql). Built to split off later.
+   Routes:  ?s=TOKEN  public stand page (what a tap opens)
+            (none)    landing / login / dashboard
+   =================================================================== */
+const SB_URL = 'https://ogyqghrcybkwxxxevdlz.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9neXFnaHJjeWJrd3h4eGV2ZGx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4MjEwMDMsImV4cCI6MjA5NDM5NzAwM30.xd1cxE1HOTqxI_b_-Pj6OWKI3uhtnI_L9DI9e9fvJsg';
+const db = supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'boatsnfc-auth' } });
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const APP = $('app');
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, err){ const t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hide', 3200); }
+function digits(s){ let d = String(s||'').replace(/\D/g,''); if(d.length === 11 && d[0] === '1') d = d.slice(1); return d; }
+function prettyPhone(s){ const d = digits(s); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(s||''); }
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent||'') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function smsHref(phone, body){ return 'sms:+1' + digits(phone) + (body ? (isIOS() ? '&' : '?') + 'body=' + encodeURIComponent(body) : ''); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function standUrl(token){ return location.origin + '/?s=' + encodeURIComponent(token); }
+function fmtWhen(ts){ const d = new Date(ts); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
+
+/* ================= PUBLIC STAND PAGE (?s=TOKEN) ================= */
+let ST = null;           // stand data
+let ST_PICKS = new Set();
+const PREVIEW = Q.get('preview') === '1';
+
+async function loadStand(token){
+  APP.innerHTML = '<div class="wrap" style="padding:60px 16px;text-align:center" class="muted">Loading…</div>';
+  let d = null;
+  try{ const { data, error } = await db.rpc('leads_get_stand', { p_token: token, p_log: !PREVIEW && Q.get('v') !== 'l' && Q.get('v') !== 'c' && !myRep() }); if(!error) d = data; }catch(e){}
+  if(!d){
+    APP.innerHTML = `<div class="wrap" style="padding:70px 16px;text-align:center"><div class="logo" style="font-size:24px">Boats<b>NFC</b></div>
+      <p class="muted" style="margin-top:14px">This stand isn’t set up yet.</p></div>`;
+    return;
+  }
+  ST = d;
+  try{ lsSet('lnfc_last', JSON.stringify({ t: d.token, title: d.title || '' })); }catch(e){}
+  renderStand();
+  flushQueue();
+  if(myRep()){ repStandBar(); return; }
+  if(!PREVIEW){ autoSave(); knownVisitor(); cardTaps(); }
+  if(!PREVIEW && Q.get('v') === 'c' && Q.get('c')) db.rpc('leads_card_view', { p_card: Q.get('c'), p_stand_token: d.token }).then(()=>{}, ()=>{});
+}
+
+function renderStand(){
+  const d = ST;
+  const done = !PREVIEW && lsGet('lnfc_done_' + d.token);
+  const tel = digits(d.phone);
+  const who = d.rep_name || d.company || 'We';
+  APP.innerHTML = `
+  <div class="st-head">
+    <div style="font-size:21px;font-weight:800">${esc(d.company || 'Welcome')}</div>
+    ${d.rep_name ? `<div class="muted" style="font-size:14px;margin-top:2px">${esc(d.rep_name)}</div>` : ''}
+    ${tel.length === 10 ? `<div class="row" style="justify-content:center;margin-top:12px">
+      <a class="btn sm" style="min-width:120px" href="tel:+1${tel}">📞 Call</a>
+      <a class="btn sm" style="min-width:120px" href="${smsHref(tel)}">💬 Text</a></div>` : ''}
+  </div>
+  <div class="wrap" style="padding-top:6px;padding-bottom:40px">
+    ${PREVIEW ? '<div class="tag o" style="margin-top:10px">Preview: taps and sign-ups are not saved</div>' : ''}
+    <div id="repBar"></div>
+    ${Q.get('v') === 'c' && Q.get('c') ? `<a href="/?c=${esc(Q.get('c'))}${PREVIEW ? '&preview=1' : ''}" class="small" style="display:block;margin-top:10px;font-weight:700;text-decoration:none">‹ Back to my card</a>` : ''}
+    ${unitHtml(d)}
+    ${d.video_url ? videoHtml(d.video_url) : ''}
+    <div id="saveBox">${saveBoxHtml()}</div>
+    <button class="btn ghost block" style="margin-top:8px" onclick="shareStand()">📤 Share This Boat</button>
+    ${d.link_url ? `<a class="btn ghost block" style="margin-top:12px" href="${esc(d.link_url)}" target="_blank" rel="noopener">See full details →</a>` : ''}
+
+    <div class="card" style="margin-top:16px" id="stForm">
+      ${done ? doneHtml(who) : `
+      <div style="font-size:18px;font-weight:800;text-align:center">${esc(d.headline)}</div>
+      ${(d.interests||[]).length ? `<div class="muted small" style="text-align:center;margin:10px 0 4px">Tap what you’d like to know</div>
+        <div style="text-align:center">${d.interests.map((x,i)=>`<span class="chip" data-i="${i}" onclick="stPick(this)">${esc(x)}</span>`).join('')}</div>` : ''}
+      <label class="f">Your cell number</label>
+      <input id="stPhone" class="i" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555">
+      <label class="f">First name <span class="muted" style="font-weight:400">(optional)</span></label>
+      <input id="stName" class="i" autocomplete="given-name" placeholder="First name">
+      <button id="stBtn" class="btn green block" style="margin-top:16px;font-size:17px;padding:15px" onclick="stSubmit()">${esc(d.button_text)}</button>
+      <div id="stMsg" class="muted small" style="margin-top:10px;line-height:1.4;text-align:center">
+        By tapping, you agree ${esc(d.company || 'this business')} may text you about this. Msg &amp; data rates may apply. Reply STOP anytime.</div>
+      ${digits(d.phone).length >= 10 ? `<div class="muted small" style="text-align:center;margin:16px 0 8px">or skip the typing</div>
+      <a class="btn ghost block" style="font-size:16px;padding:13px;border-color:var(--orange);color:var(--orange-d)"
+         href="${smsHref(d.phone, 'Hi, I’m interested in the ' + d.title + (d.stock_no ? ' (Stock #' + d.stock_no + ')' : '') + '. Please send me info.')}">💬 Text Me This Boat</a>` : ''}`}
+    </div>
+    <div class="muted small" style="text-align:center;margin-top:18px">Powered by <a href="/" style="text-decoration:none;font-weight:700">BoatsNFC</a></div>
+  </div>`;
+}
+/* Stand video (Dec 4 2026): either an uploaded file in the leads-videos
+   bucket (plays in place) or a pasted YouTube / Vimeo / Facebook link. */
+function ytId(u){ const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i); return m ? m[1] : ''; }
+function vimeoId(u){ const m = String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/i); return m ? m[1] : ''; }
+function isFileVideo(u){ return /\/leads-videos\//.test(u) || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u); }
+function videoHtml(u){
+  return `<button class="btn block" style="margin-top:12px;background:var(--navy)" onclick="playVideo(this)">▶ Watch the walkaround</button>
+    <div id="vidBox" class="hide" style="margin-top:10px"></div>`;
+}
+function playVideo(btn){
+  const u = ST.video_url, box = $('vidBox'); if(!u || !box) return;
+  const y = ytId(u), v = vimeoId(u);
+  if(isFileVideo(u)){
+    box.innerHTML = `<video src="${esc(u)}" controls playsinline autoplay style="width:100%;border-radius:12px;background:#000;max-height:70vh"></video>`;
+  } else if(y || v){
+    const src = y ? 'https://www.youtube.com/embed/' + y + '?autoplay=1&playsinline=1&rel=0' : 'https://player.vimeo.com/video/' + v + '?autoplay=1';
+    box.innerHTML = `<div style="position:relative;padding-top:56.25%"><iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"></iframe></div>`;
+  } else {
+    window.open(u, '_blank', 'noopener'); return;   // Facebook etc: open in their app/site
+  }
+  box.classList.remove('hide'); btn.classList.add('hide');
+}
+function money(n){ return '$' + Number(n).toLocaleString('en-US'); }
+function unitHtml(d){
+  const photos = (d.photos && d.photos.length ? d.photos : (d.photo_url ? [d.photo_url] : [])).slice(0,12);
+  const specs = d.specs || {};
+  const rows = (d.spec_fields||[]).filter(k => specs[k]).map(k => [k, specs[k]])
+    .concat(Object.keys(specs).filter(k => specs[k] && !(d.spec_fields||[]).includes(k)).map(k => [k, specs[k]]));
+  if(d.stock_no) rows.push(['Stock #', d.stock_no]);
+  const feats = String(d.features||'').split('\n').map(x => x.trim()).filter(Boolean);
+  return `
+    ${photos.length ? `<div class="st-gal ${photos.length>1?'multi':''}">${photos.map(u => `<img src="${esc(u)}" alt="" onerror="this.style.display='none'">`).join('')}</div>
+      ${photos.length > 1 ? `<div class="st-dots">← swipe for ${photos.length} photos →</div>` : ''}` : '<div style="height:14px"></div>'}
+    <div style="text-align:center;margin:10px 0 4px">
+      <div style="font-size:22px;font-weight:800;line-height:1.2">${esc(d.title || '')}</div>
+      ${d.subtitle ? `<div class="muted" style="margin-top:4px">${esc(d.subtitle)}</div>` : ''}
+    </div>
+    ${d.price ? `<div class="st-price"><b>${money(d.price)}</b>${d.was_price && d.was_price > d.price ? `<s>${money(d.was_price)}</s>` : ''}
+      ${d.was_price && d.was_price > d.price ? `<div class="tag o" style="margin-top:4px">Show special · save ${money(d.was_price - d.price)}</div>` : ''}</div>` : ''}
+    ${rows.length ? `<div class="st-specs">${rows.map(([k,v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}${rows.length % 2 ? '<div></div>' : ''}</div>` : ''}
+    ${d.warranty ? `<div class="card" style="margin:12px 0 0;padding:11px 13px"><span class="small muted" style="font-weight:700">🛡 WARRANTY</span><div style="font-weight:600;margin-top:2px">${esc(d.warranty)}</div></div>` : ''}
+    ${feats.length ? `<ul class="st-feat">${feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
+}
+/* ================= SAVE THIS boat / MY SAVED LIST =================
+   No login. The list lives on the server under a random token kept on the
+   phone (localStorage 'lnfc_list') and in the "text myself" link (/?l=TOKEN).
+   One list across every BoatsNFC / LeadsNFC stand. Businesses see save counts and
+   Love/Maybe/Not ratings per stand, never the visitor's notes. */
+function myList(){ return lsGet('lnfc_list') || ''; }
+function savedSet(){ try{ return new Set(JSON.parse(lsGet('lnfc_saved') || '[]')); }catch(e){ return new Set(); } }
+function savedPut(set){ lsSet('lnfc_saved', JSON.stringify([...set])); }
+function listUrl(t){ return location.origin + '/?l=' + encodeURIComponent(t); }
+function selfSmsHref(body){ return (isIOS() ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(body); }
+async function shareStand(){
+  const d = ST, url = location.origin + '/?s=' + encodeURIComponent(d.token);
+  const text = 'Take a look at this one' + (d.title ? ': ' + d.title : '') + (d.company ? ' at ' + d.company : '');
+  const logIt = () => { if(!PREVIEW) db.rpc('leads_stand_share', { p_token: d.token }).then(()=>{}, ()=>{}); };
+  if(navigator.share){
+    try{ await navigator.share({ title: d.title || 'BoatsNFC', text, url }); logIt(); }
+    catch(e){ /* closed the share menu */ }
+  } else {
+    logIt();
+    location.href = selfSmsHref(text + ' ' + url);
+  }
+}
+/* Tap-to-save (Dec 6 2026): opening a stand saves it to the visitor's list
+   automatically. The heart is optional and marks a favorite (rating 'love'),
+   which is the "liked it, not just looked" signal the dealer sees. */
+function favSet(){ try{ return new Set(JSON.parse(lsGet('lnfc_fav') || '[]')); }catch(e){ return new Set(); } }
+function favPut(set){ lsSet('lnfc_fav', JSON.stringify([...set])); }
+function saveBoxHtml(){
+  if(myRep()) return '';
+  const d = ST, saved = savedSet().has(d.token), n = savedSet().size, fav = favSet().has(d.token);
+  return `<div class="row" style="gap:8px;margin-top:14px;align-items:stretch">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:8px;background:${saved ? '#eaf7ee' : '#fff'};border:1px solid ${saved ? 'var(--green)' : 'var(--border)'};font-weight:700;color:${saved ? 'var(--green)' : 'var(--muted, #667)'}">
+        ${PREVIEW ? 'Saving is off in preview' : saved ? '✓ Saved to your list' : 'Saving…'}</div>
+      <button id="favBtn" class="btn ${fav ? 'green' : 'ghost'}" style="flex:none;min-width:130px;${fav ? '' : 'border-color:var(--orange);color:var(--orange-d)'}" onclick="toggleFav()" ${saved ? '' : 'disabled'}>
+        ${fav ? '♥ Favorite' : '♡ Favorite'}</button></div>
+    ${n ? `<a href="/?l=${encodeURIComponent(myList())}" class="row" style="justify-content:space-between;margin-top:8px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--navy);font-weight:700">
+      <span>♥ My Saved List (${n})</span><span style="color:var(--orange)">View ›</span></a>` : ''}
+    ${n && !lsGet('lnfc_linked') ? `<a href="${selfSmsHref('My saved list: ' + listUrl(myList()))}" onclick="lsSet('lnfc_linked','1')" class="small" style="display:block;text-align:center;margin-top:8px;font-weight:700;color:var(--orange-d)">💬 Text myself my list so I don’t lose it</a>` : ''}`;
+}
+async function autoSave(){
+  const d = ST, set = savedSet();
+  if(set.has(d.token)) return;
+  for(let tries = 0; tries < 3; tries++){
+    try{
+      const { data, error } = await db.rpc('leads_list_save', { p_list: myList() || null, p_stand_token: d.token });
+      if(!error && data && data.ok){
+        lsSet('lnfc_list', data.list); set.add(d.token); savedPut(set);
+        if(ST === d && $('saveBox')) $('saveBox').innerHTML = saveBoxHtml();
+        return;
+      }
+    }catch(e){}
+    await new Promise(r => setTimeout(r, 2000 * (tries + 1)));
+  }
+  if(ST === d && $('saveBox')) $('saveBox').innerHTML = saveBoxHtml().replace('Saving…', 'No signal. We’ll save it when you’re back online.');
+}
+window.addEventListener('online', () => { if(ST && !PREVIEW) autoSave(); });
+async function toggleFav(){
+  const d = ST, f = favSet(), was = f.has(d.token);
+  const b = $('favBtn'); if(b) b.disabled = true;
+  const { error } = await db.rpc('leads_list_update', { p_list: myList(), p_stand_token: d.token, p_note: null, p_rating: was ? '' : 'love' });
+  if(error){ if(b) b.disabled = false; toast('Couldn’t save. Check your signal and try again.', true); return; }
+  if(was) f.delete(d.token); else f.add(d.token);
+  favPut(f);
+  $('saveBox').innerHTML = saveBoxHtml();
+}
+/* Returning visitor: once they've given their number to this dealer, every
+   other stand of the same dealer they tap is logged to them with no form.
+   The server only does this for a business they already opted in with; for a
+   new business the form comes up already filled in, so it's one tap. */
+async function knownVisitor(){
+  const d = ST; let me = null;
+  try{ me = JSON.parse(lsGet('lnfc_me') || 'null'); }catch(e){}
+  if(!me || !me.phone || lsGet('lnfc_done_' + d.token)) return;
+  const ph = $('stPhone'), nm = $('stName');
+  if(ph && !ph.value) ph.value = prettyPhone(me.phone);
+  if(nm && !nm.value) nm.value = me.name || '';
+  let r = null;
+  try{ const { data, error } = await db.rpc('leads_submit_known', { p_token: d.token, p_phone: me.phone, p_name: me.name || '' }); if(!error) r = data; }catch(e){}
+  if(r === 'ok' && ST === d){
+    lsSet('lnfc_done_' + d.token, '1');
+    if($('stForm')) $('stForm').innerHTML = doneHtml(d.rep_name || d.company || 'We');
+  }
+}
+let MYL = [], MYL_TOKEN = '';
+async function loadMyList(token){
+  MYL_TOKEN = token;
+  APP.innerHTML = '<div class="wrap" style="padding:60px 16px;text-align:center" class="muted">Loading…</div>';
+  let items = null;
+  try{ const { data, error } = await db.rpc('leads_list_get', { p_list: token }); if(!error) items = data; }catch(e){}
+  if(items === null){
+    APP.innerHTML = `<div class="wrap" style="padding:70px 16px;text-align:center"><div class="logo" style="font-size:24px">Boats<b>NFC</b></div>
+      <p class="muted" style="margin-top:14px">We couldn’t find that list.</p></div>`;
+    return;
+  }
+  // this phone now owns this list
+  lsSet('lnfc_list', token);
+  MYL = (items || []).slice().sort((a,b) => (b.rating === 'love') - (a.rating === 'love'));
+  savedPut(new Set(MYL.map(x => x.token)));
+  favPut(new Set(MYL.filter(x => x.rating === 'love').map(x => x.token)));
+  renderMyList();
+}
+function renderMyList(){
+  const R = [['love','♥ Love it'],['maybe','🤔 Maybe'],['no','✕ Not for me']];
+  APP.innerHTML = `
+  ${(() => { let L = null; try{ L = JSON.parse(lsGet('lnfc_last') || 'null'); }catch(e){}
+    return `<div style="background:#fff;border-bottom:1px solid var(--border);padding:10px 14px">
+      <a href="${L && L.t ? '/?s=' + encodeURIComponent(L.t) + '&v=l' : '/'}" style="text-decoration:none;font-weight:700;color:var(--orange-d);font-size:15px">← Back${L && L.title ? ' to ' + esc(L.title.length > 30 ? L.title.slice(0,30) + '…' : L.title) : ''}</a></div>`; })()}
+  <div class="st-head"><div style="font-size:21px;font-weight:800">♥ My Saved List</div>
+    <div class="muted small" style="margin-top:3px">${MYL.length} saved · only you can see your notes</div>
+    <a class="btn sm ghost" style="margin-top:10px" href="${selfSmsHref('My saved list: ' + listUrl(MYL_TOKEN))}">💬 Text myself my list link</a></div>
+  <div class="wrap" style="padding-top:12px;padding-bottom:40px">
+    ${MYL.length ? MYL.map((x,k) => {
+      const tel = digits(x.phone);
+      return `<div class="card" style="padding:0;overflow:hidden">
+        ${x.photo ? `<a href="/?s=${encodeURIComponent(x.token)}&v=l"><img src="${esc(x.photo)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block" onerror="this.style.display='none'"></a>` : ''}
+        <div style="padding:12px 14px 14px">
+          <a href="/?s=${encodeURIComponent(x.token)}&v=l" style="text-decoration:none;color:var(--navy)"><div style="font-weight:800;font-size:17px">${esc(x.title)}</div></a>
+          <div class="small muted">${esc(x.company)}${x.rep_name ? ' · ' + esc(x.rep_name) : ''}</div>
+          ${x.price ? `<div style="font-weight:800;color:var(--green);margin-top:4px">${money(x.price)}${x.was_price && x.was_price > x.price ? ` <s class="muted" style="font-weight:600">${money(x.was_price)}</s>` : ''}</div>` : ''}
+          ${x.active ? '' : '<div class="tag" style="margin-top:4px">No longer on display</div>'}
+          <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${R.map(([v,l]) =>
+            `<span class="chip ${x.rating===v?'on':''}" style="margin:0;font-size:13px;padding:7px 11px" onclick="mlRate(${k},'${v}')">${l}</span>`).join('')}</div>
+          <textarea class="i" style="margin-top:10px;min-height:60px;font-size:15px" placeholder="My notes (only you see these)" onblur="mlNote(${k},this.value)">${esc(x.note||'')}</textarea>
+          <div class="row" style="gap:8px;margin-top:10px">
+            ${tel.length===10 ? `<a class="btn sm" href="tel:+1${tel}">📞 Call</a><a class="btn sm" href="${smsHref(tel, 'Hi, I saved the ' + x.title + ' and have a question.')}">💬 Text</a>` : ''}
+            <button class="btn sm ghost" style="margin-left:auto" onclick="mlRemove(${k})">Remove</button></div>
+        </div></div>`;
+    }).join('') : '<div class="card muted" style="text-align:center">Nothing saved yet. Tap any BoatsNFC stand and it’s saved here automatically.</div>'}
+    <div class="muted small" style="text-align:center;margin-top:18px">Powered by <a href="/" style="text-decoration:none;font-weight:700">BoatsNFC</a></div>
+  </div>`;
+}
+async function mlRate(k, v){
+  const x = MYL[k]; const nv = x.rating === v ? '' : v;
+  const { error } = await db.rpc('leads_list_update', { p_list: MYL_TOKEN, p_stand_token: x.token, p_note: null, p_rating: nv });
+  if(error){ toast('Couldn’t save', true); return; }
+  x.rating = nv || null;
+  const f = favSet(); if(nv === 'love') f.add(x.token); else f.delete(x.token); favPut(f);
+  renderMyList();
+}
+async function mlNote(k, v){
+  const x = MYL[k]; if((x.note||'') === v) return;
+  const { error } = await db.rpc('leads_list_update', { p_list: MYL_TOKEN, p_stand_token: x.token, p_note: v, p_rating: null });
+  if(error){ toast('Note didn’t save', true); return; }
+  x.note = v; toast('✓ Note saved');
+}
+async function mlRemove(k){
+  const x = MYL[k];
+  if(!confirm('Remove ' + (x.title || 'this') + ' from your list?')) return;
+  const { error } = await db.rpc('leads_list_unsave', { p_list: MYL_TOKEN, p_stand_token: x.token });
+  if(error){ toast('Couldn’t remove', true); return; }
+  MYL.splice(k,1); savedPut(new Set(MYL.map(y => y.token))); renderMyList();
+}
+
+function doneHtml(who){
+  return `<div style="text-align:center;padding:10px 0">
+    <div style="font-size:40px">✅</div>
+    <div style="font-size:19px;font-weight:800;margin-top:6px">Got it, thanks!</div>
+    <div class="muted" style="margin-top:6px">${esc(who)} will text you soon.</div></div>`;
+}
+function stPick(el){
+  const x = ST.interests[+el.dataset.i];
+  if(ST_PICKS.has(x)){ ST_PICKS.delete(x); el.classList.remove('on'); } else { ST_PICKS.add(x); el.classList.add('on'); }
+}
+function stSay(t, bad){ const m = $('stMsg'); if(m){ m.textContent = t; m.style.color = bad ? 'var(--red)' : ''; } }
+
+/* Weak hall Wi-Fi: if the save can't reach the server, keep it on the phone
+   and send it automatically when the connection comes back. */
+function queueGet(){ try{ return JSON.parse(lsGet('lnfc_queue') || '[]'); }catch(e){ return []; } }
+function queueSet(q){ lsSet('lnfc_queue', JSON.stringify(q)); }
+async function sendLead(p){
+  const { data, error } = await db.rpc('leads_submit', p);
+  if(error) throw error;
+  return data;
+}
+async function flushQueue(){
+  const q = queueGet(); if(!q.length) return;
+  const left = [];
+  for(const p of q){ try{ await sendLead(p); }catch(e){ left.push(p); } }
+  queueSet(left);
+}
+window.addEventListener('online', flushQueue);
+
+async function stSubmit(){
+  const d = ST, ph = digits($('stPhone').value);
+  if(ph.length !== 10){ stSay('Please enter a 10-digit cell number.', true); $('stPhone').focus(); return; }
+  if(PREVIEW){ stSay('Preview only: nothing was saved.'); return; }
+  const p = { p_token: d.token, p_phone: ph, p_name: ($('stName').value||'').trim(),
+              p_interests: [...ST_PICKS], p_giveaway: false };
+  const b = $('stBtn'); b.disabled = true; b.textContent = 'Sending…';
+  let r = null;
+  try{ r = await sendLead(p); }
+  catch(e){ const q = queueGet(); q.push(p); queueSet(q); r = 'queued'; }
+  if(r === 'ok' || r === 'queued'){
+    lsSet('lnfc_done_' + d.token, '1');
+    lsSet('lnfc_me', JSON.stringify({ phone: ph, name: p.p_name }));
+    $('stForm').innerHTML = doneHtml(d.rep_name || d.company || 'We');
+    return;
+  }
+  b.disabled = false; b.textContent = d.button_text;
+  stSay(r === 'bad_phone' ? 'Please enter a 10-digit cell number.' : 'Something went wrong. Please try again.', true);
+}
+
+/* ================= LANDING / AUTH ================= */
+/* Sample boat photo: Unsplash (free for commercial use under the Unsplash
+   License). If it ever fails to load, an inline drawing is shown instead. */
+const RV_PHOTO = 'https://unsplash.com/photos/cTUievINdZM/download?force=true&w=900';
+const RV_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#e8f5fc"/></linearGradient></defs><rect width="320" height="200" fill="url(#s)"/><rect y="128" width="320" height="72" fill="#2f7fb8"/><path d="M40 112 L276 112 L248 150 L70 150 Z" fill="#fff" stroke="#c9ced6" stroke-width="2"/><path d="M52 124 L266 124 L260 133 L58 133 Z" fill="#E06030"/><rect x="120" y="78" width="70" height="34" rx="6" fill="#5d7e99"/><rect x="110" y="70" width="90" height="8" rx="3" fill="#1A2238"/><rect x="266" y="106" width="16" height="30" rx="3" fill="#22262e"/><path d="M0 150 Q40 142 80 150 T160 150 T240 150 T320 150 L320 200 L0 200 Z" fill="#3d94cf" opacity=".85"/></svg>');
+function phoneMock(){
+  return `<div class="lp-phone" aria-label="Sample BoatsNFC stand on a phone"><div class="lp-screen">
+    <div class="lp-notch"></div>
+    <div class="lp-status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="m-head"><div class="m-co">Adirondack Marine</div><div class="m-rep">Mike Smith</div>
+      <div class="m-btns"><div class="m-btn">📞 Call</div><div class="m-btn">💬 Text</div></div></div>
+    <div class="m-body">
+      <img class="m-photo" src="${RV_PHOTO}" alt="Center console boat" onerror="this.onerror=null;this.src=RV_SVG">
+      <div class="m-title">2025 Boston Whaler Montauk 170</div>
+      <div class="m-st">Center console · 17 ft · Show price $38,995</div>
+      <div class="m-card">
+        <div class="m-hl">Like this boat? Get show pricing by text</div>
+        <div class="m-chips"><span class="m-chip on">Price</span><span class="m-chip on">Financing</span><span class="m-chip">Specs</span><span class="m-chip">Sea trial</span></div>
+        <div class="m-lbl">Your cell number</div><div class="m-in">(518) 555-0142</div>
+        <div class="m-go">Text Me Show Pricing</div>
+      </div>
+    </div></div></div>`;
+}
+/* Home page buyer card: black and white like a card printed on the Evolis. */
+function lpCard(){
+  const nfc = `<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 11c3 3.5 3 8.5 0 12"/><path d="M14.5 7.5c5 5.5 5 13.5 0 19"/><path d="M20 4c7 7.5 7 18.5 0 26"/></svg>`;
+  return `<div class="lp-card"><div class="co">DEMO MARINE</div>
+    <div class="mid">${nfc}<b>Tap your phone here<br>for your boats</b></div>
+    <div class="bot"><span><b style="font-size:12px">Rich</b> · Sales<br>(518) 307-7232</span><span style="font-weight:800;letter-spacing:.5px">Boats<span style="font-weight:400">NFC</span></span></div></div>`;
+}
+function renderLanding(mode){
+  if(mode){
+    APP.innerHTML = `<div class="topbar"><div class="wide"><a class="logo" href="/">Boats<b>NFC</b></a></div></div>
+      <div class="wrap" style="padding:30px 16px 50px">${authHtml(mode)}</div>`;
+    return;
+  }
+  APP.innerHTML = `
+  <div class="topbar"><div class="wide"><a class="logo" href="/">Boats<b>NFC</b></a>
+    <button class="btn sm ghost" onclick="renderLanding('login')">Log in</button></div></div>
+  <div class="lp-hero">
+    ${phoneMock()}
+    <div style="display:flex;flex-direction:column;gap:18px"><div>
+      <h1 class="lp-h1">A stand in every boat. A card for every buyer.</h1>
+      <p class="lp-sub">Visitors tap a stand with their phone and leave their number. Serious buyers get a card with their salesman and the boats they looked at. You see who’s still shopping, on the lot and at shows.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="lp-ctas">
+        <button class="btn" onclick="renderLanding('signup')">Start free</button>
+        <a class="btn ghost" href="/?s=demo&preview=1">Try the demo stand</a>
+      </div>
+      <div class="small" style="text-align:inherit">Already have an account? <a href="/?login=1" style="font-weight:700">Log in</a></div>
+      <div class="lp-bullets"><span class="lp-bullet"><b>✓</b> No app</span><span class="lp-bullet"><b>✓</b> No forms</span><span class="lp-bullet"><b>✓</b> No badge scanner</span><span class="lp-bullet"><b>✓</b> Works on weak hall Wi-Fi</span></div>
+      <div class="lp-taps">
+        <a class="lp-stand" href="/?s=demo&preview=1" aria-label="Open the demo stand"><img src="/boat-stand.webp" alt="BoatsNFC tap stand in a clear acrylic holder: Tap to view and save this boat" width="640" height="789" loading="lazy"><span class="lp-stand-cap">Tap the stand to try the demo</span></a>
+        <a class="lp-cardlink" href="/?c=demo&preview=1" aria-label="Open the demo buyer card">${lpCard()}<span class="lp-stand-cap" style="margin-top:14px">Tap the card to try the demo</span></a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="lp-sec">
+    <h2>How it works</h2>
+    <div class="lp-grid">
+      <div class="lp-feat"><b>1. Set a stand in every boat</b><span>Each boat on the show floor or your lot gets its own tap stand, named after the unit it’s in.</span></div>
+      <div class="lp-feat"><b>2. Visitors tap, it’s saved</b><span>One tap opens the boat and saves it to their own list. No app, no login. They can ♡ the ones they love.</span></div>
+      <div class="lp-feat"><b>3. They ask, you get the lead</b><span>They pick Price, Financing, Trade-in… and leave their cell, or tap Text Me This Boat to text you straight from their phone.</span></div>
+      <div class="lp-feat"><b>4. Follow up from your phone</b><span>Every lead shows the boat, the show and what they asked about. Tap Text and a ready message opens in your own Messages app.</span></div>
+    </div>
+
+    <h2>Two ways to tap</h2>
+    <div class="lp-two">
+      <a class="lp-feat" href="/?s=demo&preview=1" style="text-decoration:none;color:inherit;border-color:var(--orange)"><b>🪧 The stand: in every boat</b><span>Catches every walk-up visitor. One tap shows the boat, saves it to their list, and gets you their number.</span><span style="display:block;margin-top:8px;font-weight:700;color:var(--orange-d)">Try the demo stand ›</span></a>
+      <a class="lp-feat" href="/?c=demo&preview=1" style="text-decoration:none;color:inherit;border-color:var(--navy)"><b>🪪 The card: for every serious buyer</b><span>The salesman hands it over after a walk-through. It shows their face, a Call and Text button, and the boats the buyer looked at. Any stand the buyer taps goes on it too.</span><span style="display:block;margin-top:8px;font-weight:700;color:var(--orange-d)">Try the demo card ›</span></a>
+    </div>
+
+    <h2>Built for boat shows and dealer lots</h2>
+    <div class="lp-who">${['Boat shows','Boat dealer lots','Center consoles','Pontoons','Bass boats','Sailboats'].map(x => `<span class="tag o" style="font-size:14px;padding:7px 12px">${x}</span>`).join('')}</div>
+
+    <h2>Why boat dealers switch</h2>
+    <div class="lp-grid">
+      <div class="lp-feat"><b>Know what they want</b><span>A phone number plus “Financing” is a hotter lead than a name on a clipboard.</span></div>
+      <div class="lp-feat"><b>See which boats get attention</b><span>Taps and leads per stand show which models people actually stopped at.</span></div>
+      <div class="lp-feat"><b>Leads grouped by show</b><span>After the weekend, open just that show’s list, or download it for your CRM.</span></div>
+      <div class="lp-feat"><b>Know who’s still shopping</b><span>The salesman sees when a buyer opens their card again and which boats they keep looking at, so they call the right buyer at the right time.</span></div>
+    </div>
+    <div style="text-align:center;margin:26px 0 6px"><button class="btn" onclick="renderLanding('signup')">Start free</button></div>
+  </div>
+  <div class="lp-foot">Questions? <a href="mailto:info@boatsnfc.com" style="font-weight:700">info@boatsnfc.com</a><br>© ${new Date().getFullYear()} BoatsNFC · Part of the NFCSales family</div>`;
+}
+function authHtml(mode){
+  const su = mode === 'signup';
+  return `<div class="card">
+    <div style="font-weight:800;font-size:20px;margin-bottom:4px">${su ? 'Create your account' : 'Log in'}</div>
+    <label class="f">Email</label><input id="aEmail" class="i" type="email" autocomplete="email" autocapitalize="off">
+    <label class="f">Password</label><input id="aPass" class="i" type="password" autocomplete="${su ? 'new-password' : 'current-password'}">
+    <button id="aBtn" class="btn block" style="margin-top:16px" onclick="doAuth('${mode}')">${su ? 'Create account' : 'Log in'}</button>
+    <div class="small muted" style="margin-top:12px;text-align:center">Questions? <a href="mailto:info@boatsnfc.com">info@boatsnfc.com</a></div>
+    <div class="small muted" style="margin-top:8px;text-align:center">${su
+      ? 'Have an account? <a href="#" onclick="renderLanding(\'login\');return false">Log in</a>'
+      : 'New here? <a href="#" onclick="renderLanding(\'signup\');return false">Create an account</a> · <a href="#" onclick="doReset();return false">Forgot password</a>'}</div>
+  </div>`;
+}
+async function doAuth(mode){
+  const email = ($('aEmail').value||'').trim(), pass = $('aPass').value||'';
+  if(!email || pass.length < 6){ toast('Enter your email and a password (6+ characters)', true); return; }
+  const b = $('aBtn'); b.disabled = true;
+  try{
+    if(mode === 'signup'){
+      const { data, error } = await db.auth.signUp({ email, password: pass, options:{ emailRedirectTo: location.origin } });
+      if(error) throw error;
+      if(!data.session){ APP.querySelector('.card').innerHTML = '<div style="font-weight:800;font-size:19px">Check your email</div><p class="muted">We sent a link to confirm your account. Open it on this device to finish.</p>'; return; }
+    } else {
+      const { error } = await db.auth.signInWithPassword({ email, password: pass });
+      if(error) throw error;
+    }
+    boot();
+  }catch(e){ toast(e.message || 'Could not sign in', true); b.disabled = false; }
+}
+async function doReset(){
+  const email = ($('aEmail').value||'').trim();
+  if(!email){ toast('Type your email first', true); return; }
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?reset=1' });
+  toast(error ? error.message : 'Password reset email sent', !!error);
+}
+
+/* ================= DASHBOARD ================= */
+let ME = null, BIZ = null, IS_ADMIN = false;
+let INDUSTRIES = [], EVENTS = [], STANDS = [], LEADS = [], SSTATS = {}, TAPS = [], SALES = [];
+let TAB = 'leads', F_EVENT = '', F_STAND = '';
+
+async function loadAll(){
+  const [ind, ev, st, ld, tp, sl] = await Promise.all([
+    db.from('leads_industries').select('*').order('sort').order('name'),
+    db.from('leads_events').select('*').eq('business_id', ME.id).order('starts_on', { ascending:false, nullsFirst:false }),
+    db.from('leads_stands').select('*').eq('business_id', ME.id).order('created_at', { ascending:false }),
+    db.from('leads_leads').select('*').eq('business_id', ME.id).order('created_at', { ascending:false }).limit(5000),
+    db.from('leads_taps').select('stand_id,event_id,rv_year,rv_make,rv_model,rv_floorplan,rv_type,created_at').eq('business_id', ME.id).order('created_at', { ascending:false }).limit(50000),
+    db.from('leads_sales').select('*').eq('business_id', ME.id).order('sold_on', { ascending:false }).order('created_at', { ascending:false })
+  ]);
+  INDUSTRIES = ind.data || []; EVENTS = ev.data || []; STANDS = st.data || []; LEADS = ld.data || [];
+  TAPS = tp.data || []; SALES = sl.data || [];
+  try{ await loadTeam(); }catch(e){}
+  SSTATS = {};
+  try{ const { data } = await db.rpc('leads_my_stand_stats'); (data||[]).forEach(r => SSTATS[r.stand_id] = r); }catch(e){}
+}
+
+function shell(inner){
+  const tabs = [['leads','Leads'],['stands','Stands'],['models','Reports'],['team','Team'],['shows','Shows'],['settings','Settings'],['help','How it works']];
+  if(IS_ADMIN) tabs.push(['admin','Industries']);
+  APP.innerHTML = `
+  <div class="topbar"><div class="wide"><a class="logo" href="/">Boats<b>NFC</b></a>
+    <div class="row" style="gap:12px;justify-content:flex-end;max-width:65%;min-width:0">
+      <div class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(BIZ.company || ME.email)}</div>
+      <button class="btn sm ghost" style="flex:none" onclick="signOut()">Sign out</button></div></div></div>
+  <div class="wide">
+    <div class="tabs">${tabs.map(([k,l]) => `<button class="${TAB===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</div>
+    <div id="pane" style="padding-bottom:60px">${inner}</div>
+  </div>`;
+}
+function go(t){ TAB = t; render(); }
+function render(){
+  if(TAB === 'leads') return shell(leadsHtml());
+  if(TAB === 'stands') return shell(standsHtml());
+  if(TAB === 'models') return shell(modelsHtml());
+  if(TAB === 'team') return shell(teamHtml());
+  if(TAB === 'shows') return shell(showsHtml());
+  if(TAB === 'settings') return shell(settingsHtml());
+  if(TAB === 'help') return shell(helpHtml());
+  if(TAB === 'admin') return shell(adminHtml());
+}
+const evName = id => (EVENTS.find(e => e.id === id) || {}).name || '';
+const indOf = id => INDUSTRIES.find(i => i.id === id) || null;
+
+/* ---------- Leads ---------- */
+function filteredLeads(){
+  return LEADS.filter(l => (!F_EVENT || l.event_id === F_EVENT) && (!F_STAND || l.stand_id === F_STAND));
+}
+function leadsHtml(){
+  const list = filteredLeads();
+  const taps = STANDS.filter(s => (!F_STAND || s.id === F_STAND) && (!F_EVENT || s.event_id === F_EVENT)).reduce((a,s) => a + (s.tap_count||0), 0);
+  const fresh = list.filter(l => !l.contacted_at).length;
+  const saves = STANDS.filter(s => (!F_STAND || s.id === F_STAND) && (!F_EVENT || s.event_id === F_EVENT)).reduce((a,s) => a + Number((SSTATS[s.id]||{}).saves||0), 0);
+  if(!STANDS.length) return `<div class="card" style="text-align:center;padding:28px 16px">
+      <div style="font-size:19px;font-weight:800">Welcome to BoatsNFC</div>
+      <p class="muted">Make your first stand, then tap it with your phone to see what visitors see.</p>
+      <button class="btn" onclick="go('stands');setTimeout(()=>standForm(),0)">+ Make a stand</button></div>`;
+  return `
+  <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+    <select class="i" style="flex:1;min-width:150px" onchange="F_EVENT=this.value;render()">
+      <option value="">All shows</option>${EVENTS.map(e => `<option value="${e.id}" ${F_EVENT===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
+    <select class="i" style="flex:1;min-width:150px" onchange="F_STAND=this.value;render()">
+      <option value="">All stands</option>${STANDS.map(s => `<option value="${s.id}" ${F_STAND===s.id?'selected':''}>${esc(s.title || 'Untitled')}</option>`).join('')}</select>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <div class="stat"><b>${taps}</b><span class="small muted">Taps</span></div>
+    <div class="stat"><b>${saves}</b><span class="small muted">People</span></div>
+    <div class="stat"><b>${list.length}</b><span class="small muted">Leads</span></div>
+    <div class="stat"><b style="color:var(--orange)">${fresh}</b><span class="small muted">Not texted yet</span></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-bottom:8px;gap:8px">
+    <button class="btn sm ghost" onclick="refresh()">↻ Refresh</button>
+    <button class="btn sm ghost" onclick="exportCsv()">⬇ Download CSV</button>
+  </div>
+  ${list.length ? list.map(leadCard).join('') : '<div class="card muted" style="text-align:center">No leads yet for this filter.</div>'}`;
+}
+function leadCard(l){
+  return `<div class="card" style="${l.contacted_at ? 'opacity:.7' : ''}">
+    <div class="row">
+      <div class="grow">
+        <div style="font-weight:800;font-size:17px">${esc(l.name || 'No name')} <span style="font-weight:600">· ${esc(prettyPhone(l.phone))}</span></div>
+        <div class="small muted" style="margin-top:2px">${esc(l.stand_title || '')}${l.event_id ? ' · ' + esc(evName(l.event_id)) : ''} · ${esc(fmtWhen(l.created_at))}</div>
+      </div>
+    </div>
+    <div style="margin-top:8px">${(l.interests||[]).map(x => `<span class="tag o">${esc(x)}</span>`).join('')}${l.giveaway ? '<span class="tag g">🎁 Drawing</span>' : ''}${l.contacted_at ? '<span class="tag">✓ Texted</span>' : ''}${SALES.some(x => x.lead_id === l.id) ? '<span class="tag g">🏆 Bought</span>' : ''}${l.card_id ? '<span class="tag">🪪 Buyer card</span>' : ''}</div>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <button class="btn sm" onclick="textLead('${l.id}')">📲 Text</button>
+      <a class="btn sm ghost" href="tel:+1${digits(l.phone)}">📞 Call</a>
+      <button class="btn sm ghost" onclick="markLead('${l.id}')">${l.contacted_at ? 'Undo' : '✓ Done'}</button>
+    </div></div>`;
+}
+function followupText(l){
+  const st = STANDS.find(s => s.id === l.stand_id) || {};
+  const ind = indOf(st.industry_id) || indOf(BIZ.industry_id) || {};
+  let t = ind.followup || 'Hi {name}, this is {rep} from {company}. Thanks for stopping by! ';
+  t = t.replace(/\{name\}/g, l.name || 'there').replace(/\{rep\}/g, BIZ.rep_name || '').replace(/\{company\}/g, BIZ.company || '')
+       .replace(/\{stand\}/g, l.stand_title || 'one we showed you').replace(/\{show\}/g, evName(l.event_id) || 'the show');
+  if((l.interests||[]).length) t += 'You asked about ' + l.interests.join(', ').toLowerCase() + '. ';
+  return t.replace(/\s+/g,' ').replace(/ \./g,'.').trim();
+}
+async function textLead(id){
+  const l = LEADS.find(x => x.id === id); if(!l) return;
+  if(!l.contacted_at){
+    l.contacted_at = new Date().toISOString();
+    db.from('leads_leads').update({ contacted_at: l.contacted_at }).eq('id', id).then(()=>{});
+  }
+  location.href = smsHref(l.phone, followupText(l));
+  setTimeout(render, 600);
+}
+async function markLead(id){
+  const l = LEADS.find(x => x.id === id); if(!l) return;
+  const v = l.contacted_at ? null : new Date().toISOString();
+  const { error } = await db.from('leads_leads').update({ contacted_at: v }).eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  l.contacted_at = v; render();
+}
+function exportCsv(){
+  const rows = [['Date','Name','Phone','Interests','Drawing','Stand','Model','Show','Texted']].concat(
+    filteredLeads().map(l => [new Date(l.created_at).toLocaleString(), l.name, prettyPhone(l.phone), (l.interests||[]).join('; '),
+      l.giveaway ? 'Yes' : '', l.stand_title, rvLabel(l), evName(l.event_id), l.contacted_at ? 'Yes' : '']));
+  const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
+  a.download = 'leads-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function refresh(){ await loadAll(); render(); toast('Updated'); }
+
+/* ---------- Stands ---------- */
+function standsHtml(){
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:800;font-size:18px">Your stands</div>
+      <button class="btn sm" onclick="standForm()">+ New stand</button></div>
+    <div id="standFormBox"></div>
+    ${STANDS.length ? STANDS.map(s => {
+      const n = LEADS.filter(l => l.stand_id === s.id).length;
+      const ind = indOf(s.industry_id);
+      return `<div class="card">
+        <div class="row">
+          ${(s.photos&&s.photos[0]||s.photo_url) ? `<img src="${esc((s.photos&&s.photos[0])||s.photo_url)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">` : ''}
+          <div class="grow">
+            <div style="font-weight:800;font-size:16px">${esc(s.title || 'Untitled')}${s.active ? '' : ' <span class="tag">Off</span>'}${s.token === 'demo' ? ' <span class="tag o">⭐ Home page demo</span>' : ''}</div>
+            ${rvLabel(s) ? `<div class="small" style="font-weight:700">${esc([s.rv_year, rvLabel(s)].filter(Boolean).join(' '))}${s.rv_type ? ' · ' + esc(s.rv_type) : ''}</div>` : (s.token === 'demo' ? '' : '<div class="small" style="color:var(--orange-d);font-weight:600">No model yet. Tap Edit to add it.</div>')}
+            <div class="small muted">${esc(ind ? ind.name : '')}${s.event_id ? ' · ' + esc(evName(s.event_id)) : ''}</div>
+            ${s.video_url ? '<span class="tag">🎥 Video</span>' : ''}
+            ${s.price ? `<div class="small" style="font-weight:700;color:var(--green)">${money(s.price)}${s.stock_no ? ' · #' + esc(s.stock_no) : ''}</div>` : ''}
+            <div class="small" style="margin-top:3px"><b>${s.tap_count||0}</b> taps · <b>${Number((SSTATS[s.id]||{}).saves||0)}</b> people · <b>${Number((SSTATS[s.id]||{}).love||0)}</b> ♥ · <b>${s.share_count||0}</b> shared · <b>${n}</b> leads</div>
+            ${(SSTATS[s.id] && (+SSTATS[s.id].love || +SSTATS[s.id].maybe || +SSTATS[s.id].nope)) ? `<div class="small muted" style="margin-top:2px">♥ ${+SSTATS[s.id].love} love · 🤔 ${+SSTATS[s.id].maybe} maybe · ✕ ${+SSTATS[s.id].nope} not for me</div>` : ''}
+          </div></div>
+        <div class="small muted" style="margin-top:8px;word-break:break-all">Tag link: ${esc(standUrl(s.token))}</div>
+        <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+          <button class="btn sm ghost" onclick="copyLink('${esc(s.token)}')">📋 Copy tag link</button>
+          <a class="btn sm ghost" href="/?s=${esc(s.token)}&preview=1" target="_blank">👁 Preview</a>
+          <button class="btn sm ghost" onclick="standForm('${s.id}')">✏️ Edit</button>
+          ${s.token !== 'demo' ? `<button class="btn sm green" onclick="soldForm('${s.id}')">💰 Mark as Sold</button>` : ''}
+        </div>
+        <div class="small muted" style="margin-top:6px">This boat: ${unitTaps(s)} taps · ${unitLeads(s).length} leads · on the stand ${daysSince(s.unit_since || s.created_at)} days</div></div>`;
+    }).join('') : '<div class="card muted" style="text-align:center">No stands yet.</div>'}`;
+}
+function copyLink(t){
+  const u = standUrl(t);
+  try{ navigator.clipboard.writeText(u).then(() => toast('✓ Link copied. Write it to the stand’s NFC tag.'), () => prompt('Copy this link', u)); }
+  catch(e){ prompt('Copy this link', u); }
+}
+let SF_PHOTOS = [], SF_SPECS = {}, SF_VIDEO = '';
+function standForm(id){
+  const s = STANDS.find(x => x.id === id) || { rv_year:null, rv_make:'', rv_model:'', rv_floorplan:'', rv_type:'', title:'', subtitle:'', industry_id: BIZ.industry_id, event_id: EVENTS[0] ? EVENTS[0].id : null, giveaway:'', link_url:'', photo_url:'', photos:[], price:null, was_price:null, stock_no:'', warranty:'', features:'', specs:{}, active:true };
+  SF_PHOTOS = (s.photos && s.photos.length ? s.photos : (s.photo_url ? [s.photo_url] : [])).slice(0,12);
+  SF_SPECS = Object.assign({}, s.specs || {});
+  SF_VIDEO = s.video_url || '';
+  const box = $('standFormBox'); if(!box) return;
+  box.innerHTML = `<div class="card" style="border:2px solid var(--orange)">
+    <div style="font-weight:800;font-size:17px">${id ? 'Edit stand' : 'New stand'}</div>
+    ${rvFieldsHtml(s)}
+    <label class="f">Name on the page <span class="muted" style="font-weight:400">(shown big; left blank, we use the year, make and model)</span></label>
+    <input id="sfTitle" class="i" value="${esc(s.title)}" placeholder="2025 Boston Whaler Montauk 170  ·  or  Booth 112">
+    <label class="f">Short line under it <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input id="sfSub" class="i" value="${esc(s.subtitle)}" placeholder="Center console · twin outboards">
+    <label class="f">Industry (sets the wording and the tap buttons)</label>
+    <select id="sfInd" class="i" onchange="sfSpecsKeep();sfDrawSpecs()">${INDUSTRIES.filter(i => i.active || i.id === s.industry_id).map(i => `<option value="${i.id}" ${i.id===s.industry_id?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+    <label class="f">Show</label>
+    <select id="sfEv" class="i"><option value="">No show (on the lot / in the store)</option>${EVENTS.map(e => `<option value="${e.id}" ${e.id===s.event_id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
+    <div class="small muted" style="margin-top:4px">Need a new show? Add it on the Shows tab.</div>
+    <label class="f">Photos <span class="muted" style="font-weight:400">(up to 12 — first one is the main photo)</span></label>
+    <div id="sfPics" class="row" style="flex-wrap:wrap;gap:8px"></div>
+    <label class="f">Video <span class="muted" style="font-weight:400">(optional — a walkaround, up to about 1 minute)</span></label>
+    <div id="sfVid"></div>
+    <div class="row" style="gap:10px">
+      <div class="grow"><label class="f">Price</label><input id="sfPrice" class="i" inputmode="numeric" value="${s.price ? Number(s.price).toLocaleString('en-US') : ''}" placeholder="389,995"></div>
+      <div class="grow"><label class="f">Was <span class="muted" style="font-weight:400">(optional)</span></label><input id="sfWas" class="i" inputmode="numeric" value="${s.was_price ? Number(s.was_price).toLocaleString('en-US') : ''}" placeholder="419,995"></div>
+    </div>
+    <label class="f">Stock # <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input id="sfStock" class="i" value="${esc(s.stock_no||'')}" placeholder="VP223421">
+    <div id="sfSpecBox"></div>
+    <label class="f">Warranty <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input id="sfWar" class="i" value="${esc(s.warranty||'')}" placeholder="1-yr bumper to bumper · 5-yr structural">
+    <label class="f">Key features <span class="muted" style="font-weight:400">(one per line)</span></label>
+    <textarea id="sfFeat" class="i" placeholder="Full-body paint&#10;King bed&#10;Washer/dryer">${esc(s.features||'')}</textarea>
+    <label class="f">Link to full details <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input id="sfLink" class="i" value="${esc(s.link_url)}" placeholder="https://yourdealership.com/inventory/...">
+    ${id ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input id="sfOn" type="checkbox" ${s.active?'checked':''} style="width:20px;height:20px"> Stand is on</label>` : ''}
+    <div class="row" style="margin-top:16px;gap:8px">
+      <button class="btn" id="sfSave" onclick="standSave('${id||''}')">Save stand</button>
+      <button class="btn ghost" onclick="$('standFormBox').innerHTML=''">Cancel</button>
+      ${id && s.token !== 'demo' ? `<button class="btn ghost" style="margin-left:auto;color:var(--red);border-color:rgba(179,38,30,.35)" onclick="standDelete('${id}')">🗑 Delete</button>` : ''}</div>
+    ${s.token === 'demo' ? '<div class="small muted" style="margin-top:8px">⭐ This is the home page demo stand. You can edit it, but it can’t be deleted.</div>' : ''}
+  </div>`;
+  sfDrawPics(); sfDrawSpecs(); sfDrawVid();
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function sfDrawPics(){
+  const el = $('sfPics'); if(!el) return;
+  el.innerHTML = SF_PHOTOS.map((u,i) => `<div style="position:relative">
+      <img src="${esc(u)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;display:block;${i===0?'outline:3px solid var(--orange)':''}">
+      <button onclick="SF_PHOTOS.splice(${i},1);sfDrawPics()" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-weight:800;cursor:pointer">×</button>
+      ${i>0?`<button onclick="SF_PHOTOS.unshift(SF_PHOTOS.splice(${i},1)[0]);sfDrawPics()" style="position:absolute;bottom:2px;left:2px;font-size:10px;border:0;border-radius:4px;background:rgba(0,0,0,.65);color:#fff;padding:2px 4px;cursor:pointer">Main</button>`:''}
+    </div>`).join('') + (SF_PHOTOS.length < 12 ? `<div class="row" style="gap:6px;flex-wrap:wrap;width:100%">
+      <label class="btn sm ghost" style="cursor:pointer">📷 Take<input type="file" accept="image/*" capture="environment" class="hide" onchange="sfUpload(this)"></label>
+      <label class="btn sm ghost" style="cursor:pointer">🖼 Choose<input type="file" accept="image/*" multiple class="hide" onchange="sfUpload(this)"></label>
+      <button type="button" class="btn sm ghost" onclick="sfPasteClick()">📋 Paste</button></div>
+      <input type="text" id="sfPasteBox" style="display:none;width:100%;margin-top:4px" placeholder="Press and hold here, then tap Paste (or Ctrl+V)" onpaste="sfOnPaste(event)" oninput="sfOnPasteText(this)">` : '');
+}
+/* Paste a copied photo (same as ForSaleNFC): read the clipboard where the
+   browser allows it, otherwise show a box to press-and-hold → Paste. A pasted
+   image is uploaded like any other; a pasted photo web address is used as-is. */
+async function sfPasteClick(){
+  try{
+    if(navigator.clipboard && navigator.clipboard.read){
+      const items = await navigator.clipboard.read();
+      for(const it of items){
+        const t = (it.types||[]).find(x => x.indexOf('image/') === 0);
+        if(t){ const blob = await it.getType(t); return sfUploadFiles([new File([blob], 'pasted', { type: t })]); }
+      }
+      for(const it of items){
+        if((it.types||[]).indexOf('text/plain') >= 0){
+          const txt = ((await (await it.getType('text/plain')).text()) || '').trim();
+          if(sfAddUrl(txt)) return;
+        }
+      }
+      toast('No photo on the clipboard. Copy a photo first.', true); return;
+    }
+  }catch(e){ /* refused or unsupported: fall back to the paste box */ }
+  const box = $('sfPasteBox'); if(box){ box.style.display = ''; box.value = ''; box.focus(); }
+  toast('Press and hold the box, then tap Paste');
+}
+function sfOnPaste(e){
+  const items = (e.clipboardData && e.clipboardData.items) ? e.clipboardData.items : [];
+  for(let i = 0; i < items.length; i++){
+    if(items[i].type && items[i].type.indexOf('image') === 0){
+      const f = items[i].getAsFile();
+      if(f){ e.preventDefault(); sfUploadFiles([f]); return; }
+    }
+  }
+}
+function sfOnPasteText(el){ sfAddUrl(el.value); }
+function sfAddUrl(txt){
+  const u = String(txt||'').trim();
+  if(!/^https?:\/\/\S+$/i.test(u)) return false;
+  if(SF_PHOTOS.length >= 12){ toast('12 photos max. Remove one first.', true); return true; }
+  sfSpecsKeep(); SF_PHOTOS.push(u); sfDrawPics(); toast('✓ Photo added');
+  return true;
+}
+function sfDrawVid(){
+  const el = $('sfVid'); if(!el) return;
+  if(SF_VIDEO){
+    el.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">
+      ${isFileVideo(SF_VIDEO) ? `<video src="${esc(SF_VIDEO)}" muted playsinline preload="metadata" style="width:120px;height:72px;object-fit:cover;border-radius:8px;background:#000"></video>`
+        : `<span class="tag o" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ${esc(SF_VIDEO)}</span>`}
+      <button class="btn sm ghost" onclick="SF_VIDEO='';sfDrawVid()">Remove video</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap">
+      <label class="btn sm ghost" style="cursor:pointer">🎥 Add video<input type="file" accept="video/*" class="hide" onchange="sfVidUpload(this)"></label>
+      <span class="small muted">or paste a video link (URL):</span></div>
+    <input id="sfVidLink" class="i" style="margin-top:8px" placeholder="https://" onchange="if(this.value.trim()){SF_VIDEO=/^https?:\/\//i.test(this.value.trim())?this.value.trim():'https://'+this.value.trim();sfDrawVid()}">
+    <div class="small muted" style="margin-top:6px;line-height:1.4">No link? Just tap <b>Add video</b> to upload one from your phone. Any video link works: YouTube, Facebook, Vimeo, or your own website.</div>`;
+}
+async function sfVidUpload(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  if(f.size > 50 * 1024 * 1024){
+    toast('That video is ' + Math.round(f.size/1048576) + ' MB. Max is 50 MB, about 1 minute. Trim it or record a shorter one.', true);
+    inp.value = ''; return;
+  }
+  const el = $('sfVid');
+  el.innerHTML = '<div class="small" style="font-weight:700">Uploading video… keep this screen open</div>';
+  try{
+    const ext = ((f.name.match(/\.(\w+)$/)||[])[1] || 'mp4').toLowerCase();
+    const path = ME.id + '/' + Date.now() + '.' + ext;
+    const { error } = await db.storage.from('leads-videos').upload(path, f, { contentType: f.type || 'video/mp4', upsert:false });
+    if(error) throw error;
+    SF_VIDEO = db.storage.from('leads-videos').getPublicUrl(path).data.publicUrl;
+    toast('✓ Video added. Tap Save stand to keep it.');
+  }catch(e){ toast('Video upload failed: ' + (e.message||e), true); }
+  sfDrawVid();
+}
+function sfSpecsKeep(){
+  document.querySelectorAll('[data-spec]').forEach(i => { SF_SPECS[i.dataset.spec] = i.value.trim(); });
+}
+function sfDrawSpecs(){
+  const ind = indOf(($('sfInd')||{}).value) || {};
+  const keys = (ind.spec_fields||[]).slice();
+  Object.keys(SF_SPECS).forEach(k => { if(SF_SPECS[k] && !keys.includes(k)) keys.push(k); });
+  $('sfSpecBox').innerHTML = keys.length ? `<label class="f">Specs</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${keys.map(k => `<div><div class="small muted" style="font-weight:600;margin-bottom:3px">${esc(k)}</div>
+      <input class="i" data-spec="${esc(k)}" value="${esc(SF_SPECS[k]||'')}"></div>`).join('')}</div>` : '';
+}
+function sfUpload(inp){ const f = [...(inp.files||[])]; inp.value = ''; return sfUploadFiles(f); }
+async function sfUploadFiles(list){
+  const files = [...(list||[])].slice(0, 12 - SF_PHOTOS.length); if(!files.length) return;
+  sfSpecsKeep();
+  toast('Uploading ' + files.length + ' photo' + (files.length>1?'s':'') + '…');
+  for(const f of files){
+    try{
+      const blob = await shrink(f, 1400);
+      const path = ME.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,7) + '.jpg';
+      const { error } = await db.storage.from('leads-photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
+      if(error) throw error;
+      SF_PHOTOS.push(db.storage.from('leads-photos').getPublicUrl(path).data.publicUrl);
+    }catch(e){ toast('Photo upload failed: ' + (e.message||e), true); }
+  }
+  sfDrawPics(); toast('✓ Photos added');
+}
+function shrink(file, max){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error('Could not read photo')), 'image/jpeg', .85);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => rej(new Error('Could not read photo'));
+    img.src = url;
+  });
+}
+async function standDelete(id){
+  const st = STANDS.find(x => x.id === id) || {};
+  const n = LEADS.filter(l => l.stand_id === id).length;
+  if(!confirm(`Delete "${st.title || 'this stand'}"?\n\n${n ? n + ' lead' + (n===1?'':'s') + ' from it will stay on your Leads list.\n' : ''}Its tag link will stop working. To use the tag again, write a new stand's link to it.`)) return;
+  const { error } = await db.from('leads_stands').delete().eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  if(F_STAND === id) F_STAND = '';
+  await loadAll(); render(); toast('Stand deleted');
+}
+async function standSave(id){
+  const row = {
+    title: $('sfTitle').value.trim(), subtitle: $('sfSub').value.trim(),
+    industry_id: $('sfInd').value || null, event_id: $('sfEv').value || null,
+    giveaway: '', link_url: $('sfLink').value.trim(),
+    photos: SF_PHOTOS.slice(0,12), photo_url: SF_PHOTOS[0] || '',
+    price: parseInt(($('sfPrice').value||'').replace(/[^\d]/g,''),10) || null,
+    was_price: parseInt(($('sfWas').value||'').replace(/[^\d]/g,''),10) || null,
+    stock_no: $('sfStock').value.trim(), warranty: $('sfWar').value.trim(), features: $('sfFeat').value.trim(),
+    video_url: (() => { const l = $('sfVidLink'); if(!SF_VIDEO && l && l.value.trim()) return /^https?:\/\//i.test(l.value.trim()) ? l.value.trim() : 'https://' + l.value.trim(); return SF_VIDEO; })()
+  };
+  sfSpecsKeep();
+  row.specs = {}; Object.keys(SF_SPECS).forEach(k => { if(SF_SPECS[k]) row.specs[k] = SF_SPECS[k]; });
+  Object.assign(row, rvFieldsRead());
+  if(!row.title) row.title = [row.rv_year, row.rv_make, row.rv_model, row.rv_floorplan].filter(Boolean).join(' ');
+  if(!row.title){ toast('Give the stand a name', true); return; }
+  if(id){ const old = STANDS.find(x => x.id === id) || {};
+    if(rvKey(old) !== rvKey(row) || (old.rv_year||null) !== (row.rv_year||null) || (old.stock_no||'') !== row.stock_no) row.unit_since = new Date().toISOString(); }
+  if(row.link_url && !/^https?:\/\//i.test(row.link_url)) row.link_url = 'https://' + row.link_url;
+  $('sfSave').disabled = true;
+  let r;
+  if(id){ row.active = $('sfOn').checked; r = await db.from('leads_stands').update(row).eq('id', id); }
+  else { row.business_id = ME.id; r = await db.from('leads_stands').insert(row); }
+  if(r.error){ toast(r.error.message, true); $('sfSave').disabled = false; return; }
+  await loadAll(); render(); toast('✓ Stand saved');
+}
+
+/* ---------- boat model + Mark as Sold + Models report (Dec 7 2026) ----------
+   Each stand carries the boat's year / make / model / model # / type. Every tap
+   is logged with the boat on the stand at that moment (leads_taps), and each lead
+   keeps its boat too, so moving a stand to the next boat doesn't mix up the counts.
+   A sale is a snapshot in leads_sales. unit_since = when this boat went on the stand. */
+const RV_TYPES = ['Center console','Bay boat','Pontoon','Bass boat','Deck boat','Bowrider','Cruiser','Express cruiser','Sailboat','Yacht','Jet boat','Jet ski / PWC','Trawler','Skiff / Jon boat','Inflatable','Houseboat'];
+const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function rvKey(o){ return [norm(o.rv_make), norm(o.rv_model), norm(o.rv_floorplan)].join('|'); }
+function rvLabel(o){ return [o.rv_make, o.rv_model, o.rv_floorplan].map(x => String(x||'').trim()).filter(Boolean).join(' '); }
+function daysSince(ts){ return ts ? Math.max(0, Math.round((Date.now() - new Date(ts)) / 864e5)) : 0; }
+function unitTaps(s){ const t0 = new Date(s.unit_since || s.created_at); return TAPS.filter(t => t.stand_id === s.id && new Date(t.created_at) >= t0).length; }
+function unitLeads(s){ const t0 = new Date(s.unit_since || s.created_at); return LEADS.filter(l => l.stand_id === s.id && new Date(l.created_at) >= t0); }
+function rvChoices(field){
+  const seen = new Map();
+  STANDS.concat(SALES).forEach(o => { const v = String(o[field] || '').trim(); if(v && !seen.has(norm(v))) seen.set(norm(v), v); });
+  return [...seen.values()].sort((a,b) => a.localeCompare(b));
+}
+function rvFieldsHtml(s){
+  const dl = (id, f) => `<datalist id="${id}">${rvChoices(f).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+  return `<div class="small muted" style="margin-top:10px">The model is how BoatsNFC counts taps, leads and sales for each model. Pick from the list when it's there so the same model is always spelled the same.</div>
+    <div class="row" style="gap:10px">
+      <div style="width:90px;flex:none"><label class="f">Year</label><input id="sfYear" class="i" inputmode="numeric" maxlength="4" value="${esc(s.rv_year||'')}" placeholder="2025"></div>
+      <div class="grow"><label class="f">Make</label><input id="sfMake" class="i" list="dlMake" value="${esc(s.rv_make||'')}" placeholder="Boston Whaler" autocomplete="off">${dl('dlMake','rv_make')}</div>
+    </div>
+    <div class="row" style="gap:10px">
+      <div class="grow"><label class="f">Model</label><input id="sfModel" class="i" list="dlModel" value="${esc(s.rv_model||'')}" placeholder="Montauk" autocomplete="off">${dl('dlModel','rv_model')}</div>
+      <div class="grow"><label class="f">Model # / length</label><input id="sfPlan" class="i" list="dlPlan" value="${esc(s.rv_floorplan||'')}" placeholder="170" autocomplete="off">${dl('dlPlan','rv_floorplan')}</div>
+    </div>
+    <label class="f">Type</label>
+    <select id="sfType" class="i"><option value="">Pick one</option>${RV_TYPES.concat(s.rv_type && !RV_TYPES.includes(s.rv_type) ? [s.rv_type] : []).map(t => `<option ${t===s.rv_type?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+}
+function rvFieldsRead(){
+  const y = parseInt(($('sfYear').value||'').replace(/\D/g,''), 10);
+  // Snap to an existing spelling ("reflection" → "Reflection") so the report groups them together.
+  const snap = (v, f) => { v = v.trim().replace(/\s+/g,' '); const hit = rvChoices(f).find(x => norm(x) === norm(v)); return hit || v; };
+  return { rv_year: y >= 1950 && y <= 2100 ? y : null, rv_make: snap($('sfMake').value, 'rv_make'),
+    rv_model: snap($('sfModel').value, 'rv_model'), rv_floorplan: snap($('sfPlan').value, 'rv_floorplan'), rv_type: $('sfType').value };
+}
+
+/* Mark as Sold */
+let SOLD_PICK = '';
+function soldForm(id){
+  const s = STANDS.find(x => x.id === id); if(!s) return;
+  if(TAB !== 'stands'){ TAB = 'stands'; render(); }
+  SOLD_PICK = '';
+  const leads = unitLeads(s), older = LEADS.filter(l => l.stand_id === id && !leads.includes(l));
+  const opt = l => `<label class="chip" style="display:flex;margin:6px 0;border-radius:10px" data-pick="${l.id}" onclick="soldPick('${l.id}')">${esc(l.name || 'No name')} · ${esc(prettyPhone(l.phone))} <span class="small muted" style="margin-left:auto;font-weight:400">${esc(fmtWhen(l.created_at))}</span></label>`;
+  const box = $('standFormBox');
+  box.innerHTML = `<div class="card" style="border:2px solid var(--green)">
+    <div style="font-weight:800;font-size:17px">💰 Mark as Sold</div>
+    <div class="small" style="margin-top:4px"><b>${esc([s.rv_year, rvLabel(s)].filter(Boolean).join(' ') || s.title)}</b>${s.stock_no ? ' · #' + esc(s.stock_no) : ''}</div>
+    <div class="small muted">${unitTaps(s)} taps · ${leads.length} leads · ${daysSince(s.unit_since || s.created_at)} days on the stand</div>
+    ${rvLabel(s) ? '' : `<div class="small" style="margin-top:8px;color:var(--orange-d);font-weight:600">This stand has no model yet, so this sale won't show up by model. Tap Edit first to add it.</div>`}
+    <div class="row" style="gap:10px">
+      <div class="grow"><label class="f">Sold on</label><input id="sdDate" class="i" type="date" value="${new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"></div>
+      <div class="grow"><label class="f">Sold for <span class="muted" style="font-weight:400">(optional)</span></label><input id="sdPrice" class="i" inputmode="numeric" value="${s.price ? Number(s.price).toLocaleString('en-US') : ''}"></div>
+    </div>
+    <label class="f">Who bought it?</label>
+    ${leads.map(opt).join('')}
+    ${older.length ? `<details style="margin:4px 0"><summary class="small" style="cursor:pointer;font-weight:600">Leads from earlier boats on this stand (${older.length})</summary>${older.map(opt).join('')}</details>` : ''}
+    <label class="chip" style="display:flex;margin:6px 0;border-radius:10px" data-pick="none" onclick="soldPick('none')">Someone not on my list</label>
+    <input id="sdBuyer" class="i hide" placeholder="Buyer's name (optional)" style="margin-top:4px">
+    <label class="f">Then</label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0"><input type="radio" name="sdNext" value="next" checked style="width:20px;height:20px"> Put the next boat on this stand</label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0"><input type="radio" name="sdNext" value="off" style="width:20px;height:20px"> Turn this stand off for now</label>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn green" id="sdSave" onclick="soldSave('${id}')">Save sale</button>
+      <button class="btn ghost" onclick="$('standFormBox').innerHTML=''">Cancel</button></div>
+  </div>`;
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function soldPick(v){
+  SOLD_PICK = v;
+  document.querySelectorAll('[data-pick]').forEach(el => el.classList.toggle('on', el.dataset.pick === v));
+  $('sdBuyer').classList.toggle('hide', v !== 'none');
+}
+async function soldSave(id){
+  const s = STANDS.find(x => x.id === id); if(!s) return;
+  if(!SOLD_PICK){ toast('Pick who bought it, or “Someone not on my list”', true); return; }
+  const lead = SOLD_PICK === 'none' ? null : LEADS.find(l => l.id === SOLD_PICK);
+  const next = (document.querySelector('input[name="sdNext"]:checked') || {}).value || 'next';
+  $('sdSave').disabled = true;
+  const sale = { business_id: ME.id, stand_id: s.id, lead_id: lead ? lead.id : null,
+    buyer_name: lead ? (lead.name || prettyPhone(lead.phone)) : $('sdBuyer').value.trim(),
+    sold_on: $('sdDate').value || undefined, title: s.title || '', stock_no: s.stock_no || '',
+    price: parseInt(($('sdPrice').value||'').replace(/[^\d]/g,''),10) || null,
+    rv_year: s.rv_year || null, rv_make: s.rv_make || '', rv_model: s.rv_model || '', rv_floorplan: s.rv_floorplan || '', rv_type: s.rv_type || '',
+    listed_at: s.unit_since || s.created_at, taps: unitTaps(s), leads: unitLeads(s).length };
+  const r = await db.from('leads_sales').insert(sale);
+  if(r.error){ toast(r.error.message, true); $('sdSave').disabled = false; return; }
+  // Clear the sold unit off the stand. Photos, video and price go with it; the tag link stays the same.
+  const clear = { unit_since: new Date().toISOString(), title: '', subtitle: '', rv_year: null, rv_make: '', rv_model: '', rv_floorplan: '', rv_type: '',
+    price: null, was_price: null, stock_no: '', features: '', specs: {}, photos: [], photo_url: '', video_url: '', link_url: '' };
+  if(next === 'off'){ clear.active = false; clear.title = 'Sold: ' + (s.title || ''); }
+  else clear.title = 'Next boat coming soon';
+  const u = await db.from('leads_stands').update(clear).eq('id', id);
+  await loadAll(); render();
+  if(u.error){ toast('Sale saved, but the stand wasn’t cleared: ' + u.error.message, true); return; }
+  toast('🎉 Sale saved');
+  if(next === 'next') setTimeout(() => standForm(id), 0);
+}
+async function saleDelete(id){
+  if(!confirm('Remove this sale? It comes off the Models counts. The stand is not changed.')) return;
+  const { error } = await db.from('leads_sales').delete().eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  await loadAll(); render(); toast('Sale removed');
+}
+
+/* Models tab */
+let M_DAYS = '90', M_BY = 'plan';
+function modelsHtml(){
+  const since = M_DAYS === 'all' ? 0 : Date.now() - (+M_DAYS) * 864e5;
+  const keyOf = o => M_BY === 'plan' ? rvKey(o) : [norm(o.rv_make), norm(o.rv_model)].join('|');
+  const nameOf = o => M_BY === 'plan' ? rvLabel(o) : [o.rv_make, o.rv_model].map(x => String(x||'').trim()).filter(Boolean).join(' ');
+  const G = new Map();
+  const g = o => { const k = keyOf(o); if(k.replace(/\|/g,'') === '') return null;
+    if(!G.has(k)) G.set(k, { name: nameOf(o), type: o.rv_type || '', lot: 0, taps: 0, leads: 0, sold: 0, days: [], rev: 0 });
+    const x = G.get(k); if(!x.type && o.rv_type) x.type = o.rv_type; return x; };
+  STANDS.forEach(s => { if(s.active && s.token !== 'demo'){ const x = g(s); if(x) x.lot++; } });
+  TAPS.forEach(t => { if(new Date(t.created_at) >= since){ const x = g(t); if(x) x.taps++; } });
+  LEADS.forEach(l => { if(new Date(l.created_at) >= since){ const x = g(l); if(x) x.leads++; } });
+  SALES.forEach(v => { if(new Date(v.sold_on + 'T12:00:00') >= since){ const x = g(v); if(!x) return; x.sold++;
+    if(v.price) x.rev += Number(v.price);
+    if(v.listed_at) x.days.push(Math.max(0, Math.round((new Date(v.sold_on + 'T12:00:00') - new Date(v.listed_at)) / 864e5))); } });
+  const rows = [...G.values()].filter(x => x.lot || x.taps || x.leads || x.sold).sort((a,b) => b.taps - a.taps || b.sold - a.sold);
+  const noModel = STANDS.filter(s => s.active && s.token !== 'demo' && !rvLabel(s)).length;
+  const sel = (v, opts, on) => `<select class="i" style="flex:1;min-width:140px" onchange="${on}=this.value;render()">${opts.map(([k,l]) => `<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const st = (n, l, c) => `<div class="stat" style="padding:8px 4px"><b style="font-size:19px${c ? ';color:' + c : ''}">${n}</b><span class="small muted">${l}</span></div>`;
+  const recent = SALES.filter(v => new Date(v.sold_on + 'T12:00:00') >= since);
+  return `<div style="font-weight:800;font-size:18px;margin-bottom:4px">Taps and sales by model</div>
+    <div class="small muted" style="margin-bottom:10px">Which models people look at, and which ones sell. Lots of taps and leads but no sales usually means the price or the model needs a look.</div>
+    <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+      ${sel(M_DAYS, [['30','Last 30 days'],['90','Last 90 days'],['365','Last 12 months'],['all','All time']], 'M_DAYS')}
+      ${sel(M_BY, [['plan','By model #'],['model','By model (all lengths)']], 'M_BY')}</div>
+    ${noModel ? `<div class="card small" style="border-color:var(--orange)"><b>${noModel} stand${noModel===1?'':'s'} ha${noModel===1?'s':'ve'} no model yet.</b> Their taps aren't counted here. <a href="#" onclick="go('stands');return false" style="font-weight:700">Add models on the Stands tab</a>.</div>` : ''}
+    ${rows.length ? rows.map(x => `<div class="card">
+        <div style="font-weight:800;font-size:16px">${esc(x.name)}${x.type ? ` <span class="tag">${esc(x.type)}</span>` : ''}</div>
+        <div class="row" style="gap:6px;margin-top:8px">
+          ${st(x.lot, 'On lot')}${st(x.taps, 'Taps')}${st(x.leads, 'Leads')}${st(x.sold, 'Sold', x.sold ? 'var(--green)' : '')}</div>
+        <div class="small muted" style="margin-top:8px">${x.sold ? `${Math.round(x.taps / x.sold)} taps per sale · ${x.leads ? Math.round(x.leads / x.sold * 10) / 10 + ' leads per sale · ' : ''}${x.days.length ? 'sells in ' + Math.round(x.days.reduce((a,b) => a+b, 0) / x.days.length) + ' days on average' : ''}${x.rev ? ' · ' + money(x.rev) + ' sold' : ''}` : (x.taps ? 'No sales yet in this period' : 'No taps yet in this period')}</div>
+      </div>`).join('') : '<div class="card muted" style="text-align:center">Nothing yet. Add the model to each stand, and taps will start counting here.</div>'}
+    <div style="font-weight:800;font-size:18px;margin:18px 0 8px">Sales${M_DAYS === 'all' ? '' : ' in this period'}</div>
+    ${recent.length ? recent.map(v => { const l = v.lead_id && LEADS.find(x => x.id === v.lead_id);
+      return `<div class="card row"><div class="grow">
+        <div style="font-weight:800">${esc([v.rv_year, rvLabel(v)].filter(Boolean).join(' ') || v.title || 'boat')}${v.stock_no ? ' <span class="small muted">#' + esc(v.stock_no) + '</span>' : ''}</div>
+        <div class="small muted">${esc(new Date(v.sold_on + 'T12:00:00').toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }))}${v.price ? ' · ' + money(v.price) : ''} · ${v.taps} taps · ${v.leads} leads</div>
+        <div class="small">${l ? '🏆 ' + esc(l.name || prettyPhone(l.phone)) + ' (from your leads)' : (v.buyer_name ? esc(v.buyer_name) + ' · not from a stand' : 'Buyer not from a stand')}</div></div>
+        <button class="btn sm ghost" style="color:var(--red)" onclick="saleDelete('${v.id}')">Remove</button></div>`; }).join('') : '<div class="card muted" style="text-align:center">No sales yet. Tap 💰 Mark as Sold on a stand when a boat sells.</div>'}`;
+}
+
+/* ================= SALESMAN BUYER CARDS (Dec 7 2026) =================
+   Each salesman gets a secret salesman link (/?rep=TOKEN) they open once on
+   their phone; it is kept in localStorage 'rv_rep' (no login). Dealers make
+   blank card links (/?c=TOKEN) and write them to NFC cards.
+   - Salesman's phone taps a blank card → set it up for a buyer (name + cell).
+   - Salesman's phone taps a stand → "add this boat to a buyer's card".
+   - Buyer taps their card → their salesman + the boats they looked at.
+   - Buyer's phone taps a stand on the lot → that boat goes on their card too.
+   Works the same on the lot and at shows. */
+function cardUrl(t){ return location.origin + '/?c=' + encodeURIComponent(t); }
+function repUrl(t){ return location.origin + '/?rep=' + encodeURIComponent(t); }
+function myRep(){ return lsGet('rv_rep') || ''; }
+function myCards(){ try{ return JSON.parse(lsGet('rv_cards') || '[]'); }catch(e){ return []; } }
+function rememberCard(t){ const a = myCards().filter(x => x !== t); a.unshift(t); lsSet('rv_cards', JSON.stringify(a.slice(0,5))); }
+function ago(ts){
+  if(!ts) return 'never';
+  const m = Math.round((Date.now() - new Date(ts)) / 6e4);
+  if(m < 2) return 'just now'; if(m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if(h < 24) return h + ' hr ago';
+  const d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago';
+}
+function rvName(rv){ return [rv.rv_year, rv.rv_make, rv.rv_model, rv.rv_floorplan].filter(Boolean).join(' ') || rv.title || 'boat'; }
+function avatar(url, name, size){
+  size = size || 64;
+  return url ? `<img src="${esc(url)}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)">`
+    : `<div style="width:${size}px;height:${size}px;border-radius:50%;flex:none;background:var(--orange);color:#fff;font-weight:800;font-size:${Math.round(size/2.4)}px;display:flex;align-items:center;justify-content:center">${esc((name||'?').trim().charAt(0).toUpperCase())}</div>`;
+}
+function pageShell(inner){
+  APP.innerHTML = `<div class="wrap" style="padding:18px 16px 50px">${inner}
+    <div class="muted small" style="text-align:center;margin-top:22px">Powered by <a href="/" style="text-decoration:none;font-weight:700">BoatsNFC</a></div></div>`;
+}
+
+/* ---------- Salesman home (/?rep=TOKEN) ---------- */
+let REP = null;
+async function loadRep(token){
+  if(token){ lsSet('rv_rep', token); history.replaceState(null, '', '/?rep=' + encodeURIComponent(token)); }
+  token = token || myRep();
+  pageShell('<p class="muted" style="text-align:center;margin-top:50px">Loading…</p>');
+  let d = null;
+  try{ const { data, error } = await db.rpc('leads_rep_get', { p_rep: token }); if(!error) d = data; }catch(e){}
+  if(!d){
+    try{ localStorage.removeItem('rv_rep'); }catch(e){}
+    return pageShell(`<div class="card" style="text-align:center;margin-top:30px"><div class="logo" style="font-size:24px">Boats<b>NFC</b></div>
+      <p class="muted">This salesman link isn’t active. Ask your manager to send you a new one.</p></div>`);
+  }
+  REP = d;
+  pageShell(`<div class="row" style="gap:14px;margin-bottom:14px">${avatar(d.photo_url, d.name, 58)}
+      <div><div style="font-size:21px;font-weight:800">Hi ${esc(d.name.split(' ')[0] || '')}</div><div class="muted">${esc(d.company)}</div></div></div>
+    <div class="card" style="border:2px solid var(--green)">
+      <div style="font-weight:800;color:var(--green)">✓ This phone is your salesman phone</div>
+      <div class="small" style="line-height:1.55;margin-top:6px">
+        <b>New buyer?</b> Tap a blank card with this phone and fill in their name and cell.<br>
+        <b>Showing a boat?</b> Tap its stand with this phone and add it to their card.<br>
+        Your taps on stands don’t count as visitor taps.</div></div>
+    <div style="font-weight:800;font-size:18px;margin:16px 0 8px">Your buyers (${d.cards.length})</div>
+    ${d.cards.length ? d.cards.map(c => `<a class="card row" href="/?c=${esc(c.token)}" style="text-decoration:none;color:inherit">
+        <div class="grow"><div style="font-weight:800">${esc(c.buyer_name || 'Buyer')}</div>
+          <div class="small muted">${c.rvs} boat${c.rvs == 1 ? '' : 's'} · opened ${c.open_count} time${c.open_count == 1 ? '' : 's'}${c.open_count ? ' · last ' + ago(c.last_open_at) : ''}</div></div>
+        <span style="color:var(--orange);font-weight:800">›</span></a>`).join('')
+      : '<div class="card muted" style="text-align:center">No buyers yet. Tap a blank card with this phone to set up your first one.</div>'}
+    <button class="btn ghost block" style="margin-top:14px" onclick="repSignOut()">Not your phone? Remove salesman link</button>`);
+}
+function repSignOut(){
+  if(!confirm('Remove the salesman link from this phone? You can open it again from the text your manager sent.')) return;
+  try{ localStorage.removeItem('rv_rep'); }catch(e){}
+  location.href = '/';
+}
+
+/* ---------- Card page (/?c=TOKEN) ---------- */
+let CARD = null;
+async function loadCard(token){
+  const asBuyer = Q.get('as') === 'buyer';
+  const rep = asBuyer ? '' : myRep();
+  pageShell('<p class="muted" style="text-align:center;margin-top:50px">Loading…</p>');
+  let d = null;
+  try{ const { data, error } = await db.rpc('leads_card_get', { p_card: token, p_rep: rep || null, p_log: !PREVIEW && !asBuyer }); if(!error) d = data; }catch(e){}
+  if(!d) return pageShell(`<div class="card" style="text-align:center;margin-top:30px"><div class="logo" style="font-size:24px">Boats<b>NFC</b></div>
+      <p class="muted">This card isn’t set up yet.</p></div>`);
+  CARD = d;
+  if(d.state === 'blank') return d.is_rep ? cardSetupForm() : pageShell(`<div class="card" style="text-align:center;margin-top:30px">
+      <div style="font-size:20px;font-weight:800">${esc(d.company || 'Welcome')}</div>
+      <p>This card is ready. Your salesman will set it up for you, then it’ll show the boats you look at.</p>
+      <p class="small muted">Salesman: open your salesman link on this phone first, then tap the card again.</p></div>`);
+  if(d.mine) return cardManage();
+  if(!d.is_rep && !PREVIEW && !asBuyer) rememberCard(d.token);
+  cardBuyer();
+}
+function cardBuyer(){
+  const d = CARD, s = d.salesman || {}, tel = digits(s.phone);
+  const live = d.items.filter(i => i.live), gone = d.items.filter(i => !i.live);
+  const item = i => {
+    const rv = i.rv || {}, inner = `${rv.photo ? `<img src="${esc(rv.photo)}" style="width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none" onerror="this.style.display='none'">` : ''}
+      <div class="grow"><div style="font-weight:800;line-height:1.25">${esc(rvName(rv))}</div>
+        ${rv.price ? `<div style="font-weight:700;color:var(--green)">${money(rv.price)}</div>` : ''}
+        ${rv.stock_no ? `<div class="small muted">Stock #${esc(rv.stock_no)}</div>` : ''}
+        ${i.live ? '' : '<div class="small" style="color:var(--red);font-weight:600">Sold or no longer on the lot</div>'}</div>
+      ${i.live ? '<span style="color:var(--orange);font-weight:800;font-size:20px">›</span>' : ''}`;
+    return i.live ? `<a class="card row" style="text-decoration:none;color:inherit;gap:12px" href="/?s=${esc(rv.token)}&v=c&c=${esc(d.token)}${PREVIEW ? '&preview=1' : ''}">${inner}</a>`
+      : `<div class="card row" style="gap:12px;opacity:.55">${inner}</div>`;
+  };
+  const textBody = `Hi ${(s.name||'').split(' ')[0] || 'there'}, it’s ${d.buyer_first || 'me'}. I have a question about one of the boats on my card.`;
+  pageShell(`
+    ${d.token === 'demo' ? '<div class="card small" style="background:#FCE9E1;border-color:#f4cdbc;margin-bottom:10px"><b>Demo card.</b> This is what a buyer sees when they tap the card their salesman gave them. <a href="/" style="font-weight:700">Back to BoatsNFC</a></div>'
+      : PREVIEW || Q.get('as') === 'buyer' ? '<div class="tag o" style="margin-bottom:10px">Preview: this is what your buyer sees. Opens aren’t counted.</div>' : ''}
+    <div class="card" style="text-align:center;padding:20px 16px">
+      <div style="display:flex;justify-content:center">${avatar(s.photo_url, s.name, 84)}</div>
+      <div style="font-size:21px;font-weight:800;margin-top:10px">${esc(s.name || '')}</div>
+      <div class="muted">${esc(d.company)}</div>
+      ${tel.length === 10 ? `<div class="row" style="justify-content:center;margin-top:12px">
+        <a class="btn sm" style="min-width:110px" href="tel:+1${tel}">📞 Call</a>
+        <a class="btn sm" style="min-width:110px" href="${smsHref(tel, textBody)}">💬 Text</a></div>` : ''}
+      ${s.email ? `<a class="small" style="display:block;margin-top:10px;font-weight:600" href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}
+    </div>
+    <div style="font-size:19px;font-weight:800;margin:16px 0 4px">${d.buyer_first ? 'Hi ' + esc(d.buyer_first) + '! ' : ''}Your Boats</div>
+    <div class="small muted" style="margin-bottom:10px">The boats you looked at with ${esc((s.name||'your salesman').split(' ')[0])}. Tap one for photos, price and details.</div>
+    ${live.length ? live.map(item).join('') : '<div class="card muted" style="text-align:center">No boats on your card yet. Your salesman will add the ones you look at.</div>'}
+    <div class="card small" style="background:#FCE9E1;border-color:#f4cdbc;line-height:1.5"><b>Tip:</b> tap any boat’s stand on the lot with this phone and it’s added to your card. Keep this card to come back to your list anytime.</div>
+    ${gone.length ? `<div style="font-weight:700;margin:14px 0 6px" class="muted">No longer available</div>${gone.map(item).join('')}` : ''}`);
+}
+function cardSetupForm(edit){
+  const d = CARD, evs = d.events || [];
+  pageShell(`<div class="card" style="border:2px solid var(--orange)">
+    <div style="font-size:19px;font-weight:800">${edit ? 'Edit buyer' : 'Set up this card for a buyer'}</div>
+    <div class="small muted" style="margin-top:4px">${edit ? '' : 'This card will be yours. Then tap stands with your phone to add boats to it.'}</div>
+    <label class="f">Buyer’s name</label><input id="cbName" class="i" value="${esc(d.buyer_name || '')}" placeholder="Jim and Linda Smith" autocomplete="off">
+    <label class="f">Buyer’s cell <span class="muted" style="font-weight:400">(optional, goes on your Leads list)</span></label>
+    <input id="cbPhone" class="i" type="tel" inputmode="tel" value="${esc(prettyPhone(d.buyer_phone || ''))}" placeholder="(555) 555-5555">
+    ${evs.length ? `<label class="f">Show</label><select id="cbEv" class="i"><option value="">On the lot (no show)</option>
+      ${evs.map(e => `<option value="${e.id}" ${e.id === d.event_id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>` : ''}
+    <button id="cbSave" class="btn green block" style="margin-top:16px" onclick="cardSetupSave()">${edit ? 'Save' : 'Set up card'}</button>
+    ${edit ? `<button class="btn ghost block" style="margin-top:8px" onclick="cardManage()">Cancel</button>` : ''}
+  </div>`);
+}
+async function cardSetupSave(){
+  const name = $('cbName').value.trim(); if(!name){ toast('Enter the buyer’s name', true); return; }
+  $('cbSave').disabled = true;
+  const { data, error } = await db.rpc('leads_card_setup', { p_rep: myRep(), p_card: CARD.token, p_name: name, p_phone: $('cbPhone').value, p_event: ($('cbEv') || {}).value || null });
+  if(error || data !== 'ok'){ toast(data === 'not_yours' ? 'This card belongs to another salesman' : 'Couldn’t save. Check your signal and try again.', true); $('cbSave').disabled = false; return; }
+  toast('✓ Card set up');
+  loadCard(CARD.token);
+}
+async function cardManage(){
+  const d = CARD;
+  if(!REP){ try{ const { data } = await db.rpc('leads_rep_get', { p_rep: myRep() }); REP = data; }catch(e){} }
+  const on = new Set(d.items.filter(i => i.live).map(i => i.rv.token));
+  const tel = digits(d.buyer_phone);
+  pageShell(`<a href="/?rep=${esc(myRep())}" class="small" style="font-weight:700;text-decoration:none">‹ My buyers</a>
+    <div class="card" style="margin-top:8px">
+      <div class="row"><div class="grow"><div style="font-size:20px;font-weight:800">${esc(d.buyer_name)}</div>
+        ${tel.length === 10 ? `<div class="small">${esc(prettyPhone(tel))}</div>` : ''}</div>
+        <button class="btn sm ghost" onclick="cardSetupForm(true)">✏️ Edit</button></div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <div class="stat"><b>${d.items.length}</b><span class="small muted">boats</span></div>
+        <div class="stat"><b>${d.open_count}</b><span class="small muted">Opened</span></div>
+        <div class="stat"><b style="font-size:15px;line-height:28px">${esc(ago(d.last_open_at))}</b><span class="small muted">Last opened</span></div></div>
+      <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+        ${tel.length === 10 ? `<a class="btn sm" href="${smsHref(tel, 'Hi ' + (d.buyer_first || '') + ', here are the boats we looked at: ' + cardUrl(d.token))}">💬 Text them their card</a>` : ''}
+        <a class="btn sm ghost" href="/?c=${esc(d.token)}&as=buyer">👁 See what they see</a></div>
+    </div>
+    <div style="font-weight:800;font-size:18px;margin:16px 0 8px">On their card</div>
+    ${d.items.length ? d.items.map(i => { const rv = i.rv || {};
+      return `<div class="card row" style="gap:12px;${i.live ? '' : 'opacity:.55'}">
+        ${rv.photo ? `<img src="${esc(rv.photo)}" style="width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none">` : ''}
+        <div class="grow"><div style="font-weight:800;line-height:1.25">${esc(rvName(rv))}</div>
+          <div class="small muted">${i.source === 'tapped' ? 'They tapped it' : 'You added it'} · viewed ${i.view_count || 0}×${i.last_view_at ? ' · last ' + ago(i.last_view_at) : ''}${i.live ? '' : ' · sold or moved'}</div></div>
+        ${i.live ? `<button class="btn sm ghost" style="color:var(--red)" onclick="cardRemove('${esc(rv.token)}')">✕</button>` : ''}</div>`; }).join('')
+      : '<div class="card muted" style="text-align:center">Nothing yet. Add boats below, or tap a stand with your phone.</div>'}
+    <div style="font-weight:800;font-size:18px;margin:16px 0 8px">Add Boats</div>
+    ${REP && REP.stands.length ? REP.stands.filter(s => !on.has(s.token)).map(s => `<div class="card row" style="gap:12px">
+        ${s.photo ? `<img src="${esc(s.photo)}" style="width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none">` : ''}
+        <div class="grow"><div style="font-weight:700;line-height:1.25">${esc(s.title || 'boat')}</div>
+          ${s.price ? `<div class="small" style="color:var(--green);font-weight:700">${money(s.price)}</div>` : ''}</div>
+        <button class="btn sm" onclick="cardAdd('${esc(s.token)}', this)">+ Add</button></div>`).join('') || '<div class="card muted small" style="text-align:center">Every boat is already on this card.</div>'
+      : '<div class="card muted small" style="text-align:center">No stands yet.</div>'}`);
+}
+async function cardAdd(stand, btn){
+  if(btn) btn.disabled = true;
+  const { data, error } = await db.rpc('leads_card_add', { p_rep: myRep(), p_card: CARD.token, p_stand_token: stand });
+  if(error || data !== 'ok'){ toast('Couldn’t add. Try again.', true); if(btn) btn.disabled = false; return; }
+  toast('✓ Added'); loadCard(CARD.token);
+}
+async function cardRemove(stand){
+  if(!confirm('Take this boat off their card?')) return;
+  const { data, error } = await db.rpc('leads_card_remove', { p_rep: myRep(), p_card: CARD.token, p_stand_token: stand });
+  if(error || data !== 'ok'){ toast('Couldn’t remove. Try again.', true); return; }
+  loadCard(CARD.token);
+}
+
+/* ---------- On a stand page ---------- */
+// Salesman's phone: a bar to put this boat on one of their buyers' cards.
+async function repStandBar(){
+  const box = $('repBar'); if(!box) return;
+  try{ const { data } = await db.rpc('leads_rep_get', { p_rep: myRep() }); REP = data; }catch(e){}
+  if(!REP || !REP.stands.some(s => s.token === ST.token)) return;
+  const cards = REP.cards.slice(0, 10);
+  box.innerHTML = `<div class="card" style="border:2px solid var(--green);margin-top:12px">
+    <div style="font-weight:800">Salesman: add this boat to a buyer’s card</div>
+    ${cards.length ? `<div style="margin-top:6px">${cards.map(c => `<span class="chip" onclick="repAddHere('${esc(c.token)}', this)">${esc(c.buyer_name || 'Buyer')}</span>`).join('')}</div>`
+      : '<div class="small muted" style="margin-top:4px">No buyers yet. Tap a blank card with this phone to set one up.</div>'}
+    <div class="small muted" style="margin-top:6px">This tap wasn’t counted. <a href="/?rep=${esc(myRep())}" style="font-weight:700">My buyers ›</a></div></div>`;
+}
+async function repAddHere(card, el){
+  el.style.opacity = '.5';
+  const { data, error } = await db.rpc('leads_card_add', { p_rep: myRep(), p_card: card, p_stand_token: ST.token });
+  if(error || data !== 'ok'){ el.style.opacity = ''; toast('Couldn’t add. Try again.', true); return; }
+  el.classList.add('on'); el.style.opacity = ''; el.textContent = '✓ ' + el.textContent.replace(/^✓ /, '');
+  toast('✓ Added to their card');
+}
+// Buyer's phone that has a card: the boat goes on their card (server checks it's the same dealer).
+function cardTaps(){
+  myCards().forEach(t => db.rpc('leads_card_tap', { p_card: t, p_stand_token: ST.token }).then(()=>{}, ()=>{}));
+}
+
+/* ---------- Dealer: Team tab ---------- */
+let SALESMEN = [], CARDS = [], CITEMS = [], SM_PHOTO = '', CARDS_OPEN = false;
+async function loadTeam(){
+  const [sm, cd, ci] = await Promise.all([
+    db.from('leads_salesmen').select('*').eq('business_id', ME.id).order('created_at'),
+    db.from('leads_cards').select('*').eq('business_id', ME.id).order('created_at', { ascending:false }).limit(2000),
+    db.from('leads_card_items').select('card_id,stand_id,snap,view_count,source').eq('business_id', ME.id).limit(10000)
+  ]);
+  SALESMEN = sm.data || []; CARDS = cd.data || []; CITEMS = ci.data || [];
+}
+const smName = id => (SALESMEN.find(s => s.id === id) || {}).name || '';
+function teamHtml(){
+  const blank = CARDS.filter(c => !c.set_up_at), used = CARDS.filter(c => c.set_up_at);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:800;font-size:18px">Salesmen</div>
+      <button class="btn sm" onclick="smForm()">+ Add salesman</button></div>
+    <div id="smFormBox"></div>
+    ${SALESMEN.length ? SALESMEN.map(s => {
+      const mine = used.filter(c => c.salesman_id === s.id), opens = mine.reduce((a,c) => a + (c.open_count||0), 0);
+      return `<div class="card" style="${s.active ? '' : 'opacity:.6'}">
+        <div class="row" style="gap:12px">${avatar(s.photo_url, s.name, 52)}
+          <div class="grow"><div style="font-weight:800;font-size:16px">${esc(s.name)}${s.active ? '' : ' <span class="tag">Off</span>'}</div>
+            <div class="small muted">${esc(prettyPhone(s.phone))}${s.email ? ' · ' + esc(s.email) : ''}</div>
+            <div class="small" style="margin-top:2px"><b>${mine.length}</b> buyer card${mine.length===1?'':'s'} · opened <b>${opens}</b> time${opens===1?'':'s'}</div></div></div>
+        ${s.active ? `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+          ${digits(s.phone).length === 10 ? `<a class="btn sm" href="${smsHref(s.phone, 'Your BoatsNFC salesman link. Open it once on your phone: ' + repUrl(s.rep_token))}">📲 Text them their link</a>` : ''}
+          <button class="btn sm ghost" onclick="copyText('${repUrl(s.rep_token)}', '✓ Salesman link copied')">📋 Copy link</button>
+          <button class="btn sm ghost" onclick="smForm('${s.id}')">✏️ Edit</button></div>` : ''}
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+          <button class="btn sm ghost" onclick="smActive('${s.id}', ${!s.active})">${s.active ? 'Turn off (left the job)' : 'Turn back on'}</button>
+          ${s.active ? `<button class="btn sm ghost" onclick="smNewLink('${s.id}')">🔄 New link</button>` : ''}</div>
+      </div>`; }).join('') : '<div class="card muted" style="text-align:center">Add your salesmen, then text each one their salesman link.</div>'}
+
+    <div style="font-weight:800;font-size:18px;margin:20px 0 8px">Buyer cards</div>
+    <div class="card">
+      <div class="row"><div class="grow"><b>${blank.length}</b> blank card${blank.length === 1 ? '' : 's'} ready to write</div>
+        <button class="btn sm" onclick="makeCards(10)">+ Make 10</button></div>
+      <div class="small muted" style="margin-top:6px">Write each link to a card with NFC Tools, the same as a stand. Any salesman can set up any blank card.</div>
+      ${blank.length ? `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+        <button class="btn sm ghost" onclick="CARDS_OPEN=!CARDS_OPEN;render()">${CARDS_OPEN ? 'Hide' : 'Show'} blank card links</button>
+        <button class="btn sm ghost" onclick="blankCsv()">⬇ Download list</button></div>
+        ${CARDS_OPEN ? blank.map((c,i) => `<div class="row" style="margin-top:8px;gap:8px"><div class="grow small" style="word-break:break-all">${i+1}. ${esc(cardUrl(c.token))}</div>
+          <button class="btn sm ghost" onclick="copyText('${cardUrl(c.token)}', '✓ Card link copied. Write it to a card.')">📋</button></div>`).join('') : ''}` : ''}
+    </div>
+    ${used.length ? used.map(c => { const items = CITEMS.filter(i => i.card_id === c.id);
+      return `<div class="card">
+        <div class="row"><div class="grow"><div style="font-weight:800">${esc(c.buyer_name || 'Buyer')}</div>
+          <div class="small muted">${esc(smName(c.salesman_id) || 'No salesman')}${c.event_id ? ' · ' + esc(evName(c.event_id)) : ''}${c.buyer_phone ? ' · ' + esc(prettyPhone(c.buyer_phone)) : ''}</div>
+          <div class="small" style="margin-top:2px"><b>${items.length}</b> boat${items.length===1?'':'s'} · opened <b>${c.open_count}</b> time${c.open_count===1?'':'s'}${c.open_count ? ' · last ' + ago(c.last_open_at) : ''}</div>
+          ${items.length ? `<div class="small muted" style="margin-top:2px">${items.map(i => esc(rvName(i.snap || {})) + (i.view_count ? ' (' + i.view_count + '×)' : '')).join(' · ')}</div>` : ''}</div>
+          <a class="btn sm ghost" style="flex:none" href="/?c=${esc(c.token)}&preview=1" target="_blank">👁</a></div></div>`; }).join('') : ''}`;
+}
+function copyText(u, msg){
+  try{ navigator.clipboard.writeText(u).then(() => toast(msg), () => prompt('Copy this link', u)); }catch(e){ prompt('Copy this link', u); }
+}
+function smForm(id){
+  const s = SALESMEN.find(x => x.id === id) || { name:'', phone:'', email:'', photo_url:'' };
+  SM_PHOTO = s.photo_url || '';
+  $('smFormBox').innerHTML = `<div class="card" style="border:2px solid var(--orange)">
+    <div style="font-weight:800;font-size:17px">${id ? 'Edit salesman' : 'Add a salesman'}</div>
+    <label class="f">Name (buyers see it on their card)</label><input id="smName" class="i" value="${esc(s.name)}" placeholder="Mike Smith">
+    <label class="f">Cell (buyers can call or text it)</label><input id="smPhone" class="i" type="tel" value="${esc(prettyPhone(s.phone))}" placeholder="(555) 555-5555">
+    <label class="f">Email <span class="muted" style="font-weight:400">(optional)</span></label><input id="smEmail" class="i" type="email" value="${esc(s.email)}">
+    <label class="f">Photo <span class="muted" style="font-weight:400">(optional, a friendly face helps)</span></label>
+    <div class="row" style="gap:10px"><div id="smPic">${avatar(SM_PHOTO, s.name || '?', 56)}</div>
+      <label class="btn sm ghost" style="cursor:pointer">📷 Choose photo<input type="file" accept="image/*" class="hide" onchange="smUpload(this)"></label></div>
+    <div class="row" style="margin-top:16px;gap:8px">
+      <button class="btn" id="smSave" onclick="smSave('${id||''}')">Save</button>
+      <button class="btn ghost" onclick="$('smFormBox').innerHTML=''">Cancel</button></div></div>`;
+  $('smFormBox').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+async function smUpload(inp){
+  const f = (inp.files||[])[0]; inp.value = ''; if(!f) return;
+  try{
+    toast('Uploading photo…');
+    const blob = await shrink(f, 600);
+    const path = ME.id + '/rep-' + Date.now() + '.jpg';
+    const { error } = await db.storage.from('leads-photos').upload(path, blob, { contentType:'image/jpeg', upsert:false });
+    if(error) throw error;
+    SM_PHOTO = db.storage.from('leads-photos').getPublicUrl(path).data.publicUrl;
+    $('smPic').innerHTML = avatar(SM_PHOTO, '', 56); toast('✓ Photo added');
+  }catch(e){ toast('Photo upload failed: ' + (e.message||e), true); }
+}
+async function smSave(id){
+  const row = { name: $('smName').value.trim(), phone: digits($('smPhone').value), email: $('smEmail').value.trim(), photo_url: SM_PHOTO };
+  if(!row.name){ toast('Enter their name', true); return; }
+  $('smSave').disabled = true;
+  const r = id ? await db.from('leads_salesmen').update(row).eq('id', id) : await db.from('leads_salesmen').insert(Object.assign({ business_id: ME.id }, row));
+  if(r.error){ toast(r.error.message, true); $('smSave').disabled = false; return; }
+  await loadTeam(); render(); toast(id ? '✓ Saved' : '✓ Added. Now text them their link.');
+}
+async function smActive(id, on){
+  if(!on && !confirm('Turn this salesman off? Their link stops working. Their buyers’ cards keep working.')) return;
+  const { error } = await db.from('leads_salesmen').update({ active: on }).eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  await loadTeam(); render();
+}
+async function smNewLink(id){
+  if(!confirm('Make a new salesman link? The old one stops working, so text them the new one.')) return;
+  const tok = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()) + Date.now()).replace(/[^a-z0-9]/gi, '');
+  const { error } = await db.from('leads_salesmen').update({ rep_token: tok }).eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  await loadTeam(); render(); toast('✓ New link made. Text it to them.');
+}
+async function makeCards(n){
+  const { error } = await db.from('leads_cards').insert(Array.from({ length: n }, () => ({ business_id: ME.id })));
+  if(error){ toast(error.message, true); return; }
+  CARDS_OPEN = true; await loadTeam(); render(); toast('✓ ' + n + ' card links made');
+}
+function blankCsv(){
+  const rows = [['#','Card link']].concat(CARDS.filter(c => !c.set_up_at).map((c,i) => [i+1, cardUrl(c.token)]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\r\n')], { type:'text/csv' }));
+  a.download = 'boatsnfc-blank-cards.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Shows ---------- */
+/* How it works — dealer guide (Dec 6 2026), laid out like ForSaleNFC's. */
+function helpHtml(){
+  const step = (n, t, body) => `<div class="row" style="align-items:flex-start;gap:12px;margin-top:16px">
+      <div style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${n}</div>
+      <div style="min-width:0"><div style="font-weight:800;font-size:16px">${t}</div><div class="small" style="line-height:1.5;margin-top:3px">${body}</div></div></div>`;
+  const sec = (title, sub, inner) => `<div class="card"><div style="font-weight:800;font-size:18px">${title}</div>${sub ? `<div class="small muted" style="margin-top:4px">${sub}</div>` : ''}${inner}</div>`;
+  const link = (t, k) => `<a href="#" onclick="go('${k}');return false" style="font-weight:700">${t}</a>`;
+  return sec('Get set up', 'About 5 minutes, then about a minute per boat.',
+      step(1, 'Fill in your business', `On the ${link('Settings','settings')} tab, add your business name, your name and your <b>cell number</b>. Visitors' “Text Me This Boat” texts go to that cell.`)
+    + step(2, 'Add your show', `On the ${link('Shows','shows')} tab, add the show and its dates so your leads are grouped by show. Selling on your lot? Skip this and pick “No show” on each stand.`)
+    + step(3, 'Add a stand for each boat', `On the ${link('Stands','stands')} tab, tap <b>+ New stand</b>. Enter the boat's year, make, model and model # (for example 2025 Boston Whaler Montauk 170), pick the show, and add the price and stock #. Tap <b>Save stand</b>.`)
+    + step(4, 'Add photos and a video', `Under Photos, tap <b>📷 Take</b> to use your camera, <b>🖼 Choose</b> to pick from your phone, or <b>📋 Paste</b> to paste a photo you've copied. Up to 12; tap <b>Main</b> on the one you want first. A short walkaround video is optional. Use only photos you have permission to use.`)
+    + step(5, 'Write the link to the stand', `On the stand, tap <b>📋 Copy tag link</b>. Open the free <b>NFC Tools</b> app → <b>Write</b> → <b>Add a record</b> → <b>URL</b> → paste → save the record → hold the stand to your phone → <b>Write</b>.`)
+    + step(6, 'Test it', `Tap the stand with your phone. Want to look without counting a tap? Add <b>&amp;preview=1</b> to the end of the link; nothing is saved in preview.`))
+  + sec('What visitors see when they tap', 'No app and no login. It opens in their phone’s browser.',
+      step('✓', 'The boat is saved for them', `The page opens and the boat is already on their <b>My Saved List</b>. Every stand they tap at the show goes on the same list, from any dealer. They can tap <b>♡ Favorite</b> on the ones they love, and <b>Text myself my list</b> so they can find it after the show.`)
+    + step('✓', 'They ask for info', `They tap what they want to know (Price, Financing, Trade-in…), enter their cell and tap the button. That's a lead on your ${link('Leads','leads')} tab. After that, any other stand of yours they tap is logged to them automatically.`)
+    + step('✓', 'Or they text you', `<b>💬 Text Me This Boat</b> opens their texting app with a message about that boat, addressed to your cell. They hit Send and you have their number. These go to your phone, not the Leads tab.`)
+    + step('✓', 'They share it', `<b>Share This Boat</b> sends it to a spouse or friend.`))
+  + sec('After the show', '',
+      step('→', 'Follow up', `On ${link('Leads','leads')}, pick the show or stand. Tap <b>Text</b> and a ready message opens in your own Messages app; it's marked ✓ Texted. Tap <b>Download CSV</b> to put the list in your CRM.`)
+    + step('→', 'See which boats pulled people in', `Each stand shows <b>taps</b> (times opened), <b>people</b> (phones that saved it), <b>♥</b> (people who marked it a favorite) and <b>leads</b>. Lots of ♥ but few leads usually means the price needs work.`)
+    + step('→', 'When a boat sells', `On the ${link('Stands','stands')} tab, tap <b>💰 Mark as Sold</b>. Pick the lead who bought it (or “not on my list”), then put the next boat on the stand or turn it off. The ${link('Reports','models')} tab shows taps, leads and sales for each model, so you can see which models people look at and which ones sell.`)
+    + step('→', 'Move a stand to another boat', `Edit the stand and change the boat, photos and price. The next tap shows the new unit, so there's no need to rewrite the tag.`))
+  + sec('Salesman cards', 'A card you hand each buyer, with you on it and the boats they looked at. Lot or show.',
+      step(1, 'Add your salesmen', `On the ${link('Team','team')} tab, tap <b>+ Add salesman</b>. Add their name, cell and a photo, then tap <b>📲 Text them their link</b>.`)
+    + step(2, 'Each salesman opens their link once', `On their own phone. That makes it their salesman phone, with no login. If one leaves, tap <b>Turn off</b>; their buyers’ cards keep working.`)
+    + step(3, 'Make blank cards', `On the ${link('Team','team')} tab, tap <b>+ Make 10</b> under Buyer cards and write each link to a card with NFC Tools, like a stand. Any salesman can use any blank card.`)
+    + step(4, 'Set up a card for a buyer', `The salesman taps a blank card with their phone and enters the buyer’s name and cell. The buyer goes on your ${link('Leads','leads')} list.`)
+    + step(5, 'Add the boats you show them', `Tap a stand with the salesman phone and tap the buyer’s name. Or open the card and tap <b>+ Add</b>. The buyer’s own taps on your stands go on their card too.`)
+    + step('✓', 'What the buyer sees', `Tapping their card shows the salesman’s photo, a Call and a Text button, and their boats with photos and prices. Sold boats move to “No longer available”.`)
+    + step('→', 'Know who’s still shopping', `The salesman sees how many times the buyer opened the card, when, and which boats they looked at again. You see every card on the ${link('Team','team')} tab.`))
+  + sec('Reports', 'Which models people look at, and which ones sell.',
+      step('1', 'Add the model to every stand', `When you make or edit a stand, fill in the <b>Year, Make, Model</b> and <b>Model #</b>. Pick from the list when the model is already there, so it's spelled the same every time. Stands with no model aren't counted on ${link('Reports','models')}.`)
+    + step('2', 'Mark it sold when it sells', `Tap <b>💰 Mark as Sold</b> on the stand. That sale is added to the model's numbers, and the stand is ready for the next boat.`)
+    + step('3', 'Pick a time and a view', `Choose the last 30 days, 90 days, 12 months or all time. <b>By model #</b> shows each model # (Montauk 170). <b>By model</b> adds up all the lengths and trims (every Montauk).`)
+    + step('?', 'What the numbers mean', `<b>On lot</b>: stands showing that model now. <b>Taps</b>: times a stand with that model was opened. <b>Leads</b>: people who asked for info. <b>Sold</b>: units you marked sold. Under those: <b>taps per sale</b>, <b>leads per sale</b>, how many <b>days</b> it takes to sell on average, and the total sold.`)
+    + step('→', 'How to read them', `<b>Lots of taps, no sales</b>: people like it but something stops them. Check the price. <b>Few taps</b>: move it to a better spot, add better photos, or order fewer. <b>Sells in a few days</b>: order more of that model. <b>Many taps per sale</b>: worth a price drop or a better deal.`)
+    + step('✓', 'Your sales list', `Under the models is every sale, with who bought it. 🏆 means the buyer came from one of your stands. Marked one by mistake? Tap <b>Remove</b>.`))
+  + `<div class="card small muted" style="text-align:center">Questions? Email <a href="mailto:info@boatsnfc.com" style="font-weight:700">info@boatsnfc.com</a></div>`;
+}
+function showsHtml(){
+  return `<div class="card">
+      <div style="font-weight:800;font-size:17px">Add a show</div>
+      <label class="f">Show name</label><input id="evName" class="i" placeholder="Miami International Boat Show 2026">
+      <div class="row" style="gap:8px">
+        <div class="grow"><label class="f">Starts</label><input id="evS" class="i" type="date"></div>
+        <div class="grow"><label class="f">Ends</label><input id="evE" class="i" type="date"></div></div>
+      <button class="btn" style="margin-top:14px" onclick="evSave()">+ Add show</button></div>
+    ${EVENTS.map(e => {
+      const n = LEADS.filter(l => l.event_id === e.id).length;
+      return `<div class="card row"><div class="grow"><div style="font-weight:800">${esc(e.name)}</div>
+        <div class="small muted">${e.starts_on ? esc(e.starts_on) : ''}${e.ends_on ? ' → ' + esc(e.ends_on) : ''} · ${n} leads</div></div>
+        <button class="btn sm ghost" onclick="F_EVENT='${e.id}';F_STAND='';go('leads')">See leads</button>
+        <button class="btn sm ghost" style="color:var(--red)" onclick="evDel('${e.id}')">Delete</button></div>`;
+    }).join('')}`;
+}
+async function evSave(){
+  const name = $('evName').value.trim(); if(!name){ toast('Name the show', true); return; }
+  const { error } = await db.from('leads_events').insert({ business_id: ME.id, name, starts_on: $('evS').value || null, ends_on: $('evE').value || null });
+  if(error){ toast(error.message, true); return; }
+  await loadAll(); render(); toast('✓ Show added');
+}
+async function evDel(id){
+  if(!confirm('Delete this show? Its leads stay, they just won’t be grouped under it.')) return;
+  const { error } = await db.from('leads_events').delete().eq('id', id);
+  if(error){ toast(error.message, true); return; }
+  if(F_EVENT === id) F_EVENT = '';
+  await loadAll(); render();
+}
+
+/* ---------- Settings / onboarding ---------- */
+function bizFields(b){
+  return `<label class="f">Business name</label><input id="bCo" class="i" value="${esc(b.company)}" placeholder="Adirondack Marine">
+    <label class="f">Your name (shown on the stand)</label><input id="bRep" class="i" value="${esc(b.rep_name)}" placeholder="Mike Smith">
+    <label class="f">Cell number (visitors can call or text it)</label><input id="bPh" class="i" type="tel" value="${esc(prettyPhone(b.phone))}" placeholder="(555) 555-5555">
+    <label class="f">What do you sell?</label>
+    <select id="bInd" class="i">${INDUSTRIES.filter(i => i.active).map(i => `<option value="${i.id}" ${i.id===b.industry_id?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+    <label class="f">Website <span class="muted" style="font-weight:400">(optional)</span></label><input id="bWeb" class="i" value="${esc(b.website)}" placeholder="https://">`;
+}
+function settingsHtml(){
+  return `<div class="card"><div style="font-weight:800;font-size:17px">Your business</div>${bizFields(BIZ)}
+    <button class="btn" style="margin-top:16px" onclick="bizSave()">Save</button></div>
+    <div class="card small muted" style="text-align:center">Need help? Email <a href="mailto:info@boatsnfc.com" style="font-weight:700">info@boatsnfc.com</a></div>
+    <div class="card row"><div class="grow small muted">Signed in as ${esc(ME.email)}</div>
+      <button class="btn sm ghost" onclick="signOut()">Sign out</button></div>`;
+}
+function bizRow(){
+  return { company: $('bCo').value.trim(), rep_name: $('bRep').value.trim(), phone: digits($('bPh').value),
+           industry_id: $('bInd').value || null, website: $('bWeb').value.trim() };
+}
+async function bizSave(){
+  const row = bizRow();
+  if(!row.company){ toast('Enter your business name', true); return; }
+  const { error } = await db.from('leads_businesses').update(row).eq('id', ME.id);
+  if(error){ toast(error.message, true); return; }
+  Object.assign(BIZ, row); toast('✓ Saved'); render();
+}
+function renderOnboarding(){
+  APP.innerHTML = `<div class="topbar"><div class="wide"><span class="logo">Boats<b>NFC</b></span></div></div>
+  <div class="wrap" style="padding:26px 16px 50px"><div class="card">
+    <div style="font-weight:800;font-size:20px">Set up your business</div>
+    <div class="muted small">This shows at the top of your stands.</div>
+    ${bizFields({ company:'', rep_name:'', phone:'', website:'', industry_id: (INDUSTRIES.find(i => /^boat/i.test(i.name)) || INDUSTRIES[0] || {}).id })}
+    <button id="obBtn" class="btn block" style="margin-top:18px" onclick="onboardSave()">Continue</button></div></div>`;
+}
+async function onboardSave(){
+  const row = bizRow();
+  if(!row.company){ toast('Enter your business name', true); return; }
+  if(row.phone && row.phone.length !== 10){ toast('Enter a 10-digit cell number', true); return; }
+  row.id = ME.id; row.email = ME.email || '';
+  $('obBtn').disabled = true;
+  const { error } = await db.from('leads_businesses').insert(row);
+  if(error){ toast(error.message, true); $('obBtn').disabled = false; return; }
+  boot();
+}
+async function signOut(){ await db.auth.signOut(); location.href = '/'; }
+
+/* ---------- Admin: industries (Rich's ongoing dropdown) ---------- */
+function adminHtml(){
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div><div style="font-weight:800;font-size:18px">Industries</div>
+      <div class="small muted">Each one sets a stand’s headline, button, tap choices and follow-up text.</div></div>
+      <button class="btn sm" onclick="indForm()">+ Add</button></div>
+    <div id="indBox"></div>
+    ${INDUSTRIES.map(i => `<div class="card">
+      <div class="row"><div class="grow"><div style="font-weight:800">${esc(i.name)} ${i.active ? '' : '<span class="tag">Hidden</span>'}</div>
+        <div class="small muted">“${esc(i.headline)}” · button “${esc(i.button_text)}”</div>
+        <div style="margin-top:6px">${(i.interests||[]).map(x => `<span class="tag o">${esc(x)}</span>`).join('')}</div>
+        ${(i.spec_fields||[]).length ? `<div class="small muted" style="margin-top:4px">Specs: ${esc(i.spec_fields.join(' · '))}</div>` : ''}</div>
+      <button class="btn sm ghost" onclick="indForm('${i.id}')">✏️ Edit</button></div></div>`).join('')}`;
+}
+function indForm(id){
+  const i = INDUSTRIES.find(x => x.id === id) || { name:'', headline:'Want more info?', button_text:'Text Me Info', interests:[], spec_fields:[], followup:'Hi {name}, this is {rep} with {company}. Thanks for stopping by! ', sort:100, active:true };
+  $('indBox').innerHTML = `<div class="card" style="border:2px solid var(--orange)">
+    <label class="f">Name (shows in the dropdown)</label><input id="iName" class="i" value="${esc(i.name)}" placeholder="Motorcycles">
+    <label class="f">Headline on the stand</label><input id="iHead" class="i" value="${esc(i.headline)}">
+    <label class="f">Big button wording</label><input id="iBtn" class="i" value="${esc(i.button_text)}">
+    <label class="f">Tap choices (comma between)</label><input id="iInt" class="i" value="${esc((i.interests||[]).join(', '))}" placeholder="Price, Financing, Test ride">
+    <label class="f">Save button wording</label><input id="iSave" class="i" value="${esc(i.save_label||'Save This')}" placeholder="Save This Boat">
+    <label class="f">Spec boxes on each stand (comma between)</label><input id="iSpec" class="i" value="${esc((i.spec_fields||[]).join(', '))}" placeholder="Length, Beam, Engine, Fuel">
+    <label class="f">Follow-up text template</label><textarea id="iFol" class="i">${esc(i.followup)}</textarea>
+    <div class="small muted">Fills in: {name} {rep} {company} {stand} {show}. What they tapped is added at the end automatically.</div>
+    <div class="row" style="gap:10px">
+      <div style="width:110px"><label class="f">Order</label><input id="iSort" class="i" type="number" value="${i.sort}"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:30px;font-weight:600"><input id="iOn" type="checkbox" ${i.active?'checked':''} style="width:20px;height:20px"> Show in dropdown</label></div>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn" onclick="indSave('${id||''}')">Save</button>
+      <button class="btn ghost" onclick="$('indBox').innerHTML=''">Cancel</button></div></div>`;
+  $('indBox').scrollIntoView({ behavior:'smooth' });
+}
+async function indSave(id){
+  const row = { name: $('iName').value.trim(), headline: $('iHead').value.trim() || 'Want more info?',
+    button_text: $('iBtn').value.trim() || 'Text Me Info',
+    interests: $('iInt').value.split(',').map(s => s.trim()).filter(Boolean).slice(0,12),
+    spec_fields: $('iSpec').value.split(',').map(s => s.trim()).filter(Boolean).slice(0,12),
+    save_label: $('iSave').value.trim() || 'Save This',
+    followup: $('iFol').value.trim(), sort: parseInt($('iSort').value,10) || 100, active: $('iOn').checked };
+  if(!row.name){ toast('Name it', true); return; }
+  const r = id ? await db.from('leads_industries').update(row).eq('id', id) : await db.from('leads_industries').insert(row);
+  if(r.error){ toast(r.error.message, true); return; }
+  await loadAll(); render(); toast('✓ Saved');
+}
+
+/* ================= BOOT ================= */
+async function boot(){
+  if(Q.get('l')) return loadMyList(Q.get('l'));
+  if(Q.get('c')) return loadCard(Q.get('c'));
+  if(Q.has('rep')) return loadRep(Q.get('rep'));
+  const token = Q.get('s');
+  if(token) return loadStand(token);
+  const { data:{ session } } = await db.auth.getSession();
+  if(!session) return renderLanding(Q.get('login') ? 'login' : '');
+  ME = session.user;
+  const [b, ind, adm] = await Promise.all([
+    db.from('leads_businesses').select('*').eq('id', ME.id).maybeSingle(),
+    db.from('leads_industries').select('*').order('sort').order('name'),
+    db.rpc('leads_is_admin')
+  ]);
+  INDUSTRIES = ind.data || [];
+  IS_ADMIN = adm.data === true;
+  if(!b.data) return renderOnboarding();
+  BIZ = b.data;
+  await loadAll();
+  render();
+}
+db.auth.onAuthStateChange((ev) => { if(ev === 'PASSWORD_RECOVERY'){ const p = prompt('Enter a new password (6+ characters)'); if(p) db.auth.updateUser({ password: p }).then(r => toast(r.error ? r.error.message : '✓ Password updated', !!r.error)); } });
+boot();
+</script>
+</body>
+</html>
