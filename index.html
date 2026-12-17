@@ -123,7 +123,7 @@
     .lp-ctas,.lp-bullets{justify-content:flex-start}
     .lp-stand{margin:8px 0 0;max-width:270px}
     .lp-taps{flex-direction:row;align-items:center;justify-content:flex-start;gap:34px}
-    .lp-cardlink{width:85.6mm;max-width:none;flex:none}.lp-card{padding:15px 17px;border-radius:14px}.lp-card .co{font-size:15.5px}.lp-card .mid b{font-size:18px}.lp-card .mid svg{width:40px;height:40px}.lp-card .bot{font-size:13px}.lp-card .bot b{font-size:14.5px!important}
+    .lp-cardlink{width:85.6mm;max-width:none;flex:none}.lp-card{padding:15px 17px;border-radius:14px}.lp-card .co{font-size:15.5px}.lp-card .mid b{font-size:18px}.lp-card .mid svg{width:68px;height:68px}.lp-card .bot{font-size:13px}.lp-card .bot b{font-size:14.5px!important}
   }
 
   /* unit details on the stand page */
@@ -509,11 +509,10 @@ function phoneMock(){
 }
 /* Home page buyer card: black and white like a card printed on the Evolis. */
 function lpCard(){
-  const nfc = `<svg width="38" height="44" viewBox="0 0 34 34" fill="none" stroke="#333" stroke-width="2.8" stroke-linecap="round" style="flex:none"><path d="M9 11c3 3.5 3 8.5 0 12"/><path d="M14.5 7.5c5 5.5 5 13.5 0 19"/><path d="M20 4c7 7.5 7 18.5 0 26"/></svg>`;
-  const boat = `<svg width="46" height="26" viewBox="0 0 60 34" fill="none" stroke="#E06030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20H56L48 30H12Z"/><path d="M17 20L24 9H38L44 20"/><path d="M28 9V3"/></svg>`;
+  const nfc = `<svg width="58" height="58" viewBox="0 0 34 34" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" style="flex:none"><path d="M9 11c3 3.5 3 8.5 0 12"/><path d="M14.5 7.5c5 5.5 5 13.5 0 19"/><path d="M20 4c7 7.5 7 18.5 0 26"/></svg>`;
   return `<div class="lp-card"><div class="co">FLORIDA MARINE</div>
-    <div class="mid" style="justify-content:center;gap:12px">${nfc}<div style="text-align:center"><div style="font-weight:900;font-size:19px;letter-spacing:.3px;line-height:1.05"><span style="color:#E06030">TAP</span> TO VIEW</div><div style="border-top:2px solid #333;margin-top:4px;padding-top:2px;font-size:12px;text-align:left">Your boats</div></div></div>
-    <div class="bot"><span><b style="font-size:12px">Rich</b> · Sales<br>(305) 555-0187</span><span style="font-weight:800;letter-spacing:.5px">Boats<span style="font-weight:400;color:var(--orange)">NFC</span></span></div></div>`;
+    <div class="mid" style="justify-content:center;gap:10px;margin:auto 0">${nfc}<div><div style="font-weight:900;font-size:21px;letter-spacing:.2px;line-height:1;white-space:nowrap"><span style="color:#E06030">TAP</span> TO VIEW</div><div style="border-top:2px solid #333;margin-top:6px;padding-top:4px;font-size:13px;text-align:left">Your boats</div></div></div>
+    <div style="height:14px"></div></div>`;
 }
 function renderLanding(mode){
   if(mode){
