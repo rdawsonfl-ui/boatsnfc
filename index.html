@@ -108,7 +108,7 @@
   .lp-taps{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
   .lp-cardlink{display:block;width:100%;max-width:250px;text-decoration:none;color:#111;transition:transform .15s}
   .lp-cardlink:hover{transform:translateY(-4px)}
-  .lp-card{aspect-ratio:85.6/54;background:#fff;border:1px solid #d9dce2;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;font-family:inherit}
+  .lp-card{aspect-ratio:85.6/54;background:var(--orange);color:#fff;border:1px solid var(--orange-d);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;font-family:inherit}
   .lp-card .co{font-weight:800;font-size:13px;letter-spacing:1.5px}
   .lp-card .mid{display:flex;align-items:center;gap:10px}
   .lp-card .mid b{font-size:15px;line-height:1.15}
@@ -509,8 +509,8 @@ function phoneMock(){
 }
 /* Home page buyer card: black and white like a card printed on the Evolis. */
 function lpCard(){
-  const nfc = `<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 11c3 3.5 3 8.5 0 12"/><path d="M14.5 7.5c5 5.5 5 13.5 0 19"/><path d="M20 4c7 7.5 7 18.5 0 26"/></svg>`;
-  return `<div class="lp-card"><div class="co">DEMO MARINE</div>
+  const nfc = `<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 11c3 3.5 3 8.5 0 12"/><path d="M14.5 7.5c5 5.5 5 13.5 0 19"/><path d="M20 4c7 7.5 7 18.5 0 26"/></svg>`;
+  return `<div class="lp-card"><div class="co">FLORIDA MARINE</div>
     <div class="mid">${nfc}<b>Tap your phone here<br>for your boats</b></div>
     <div class="bot"><span><b style="font-size:12px">Rich</b> · Sales<br>(518) 307-7232</span><span style="font-weight:800;letter-spacing:.5px">Boats<span style="font-weight:400">NFC</span></span></div></div>`;
 }
